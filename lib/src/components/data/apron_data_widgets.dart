@@ -28,43 +28,44 @@ class ApronBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final show = dot || content != null || (count ?? 0) > 0;
+    if (!show) return child;
     final label = content ??
         ((count ?? 0) > overflowCount ? '$overflowCount+' : '$count');
-    return Stack(
-      clipBehavior: Clip.none,
+    final marker = Container(
+      constraints: BoxConstraints(
+        minWidth: dot ? 10 : 18,
+        minHeight: dot ? 10 : 18,
+      ),
+      padding: EdgeInsets.symmetric(horizontal: dot ? 0 : 5),
+      decoration: BoxDecoration(
+        color: ApronColors.error,
+        shape: dot ? BoxShape.circle : BoxShape.rectangle,
+        borderRadius: dot ? null : BorderRadius.circular(10),
+        border: Border.all(
+            color: ApronDesignTheme.of(context).background, width: 2),
+      ),
+      alignment: Alignment.center,
+      child: dot
+          ? const SizedBox(width: 4, height: 4)
+          : Text(label,
+              style: const TextStyle(color: Colors.white, fontSize: 10)),
+    );
+    return Align(
       alignment: Alignment.topLeft,
-      children: [
-        child,
-        if (show)
+      widthFactor: 1,
+      heightFactor: 1,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.topLeft,
+        children: [
+          child,
           Positioned(
             right: -7,
             top: -7,
-            child: Align(
-              alignment: Alignment.topRight,
-              widthFactor: 1,
-              child: Container(
-                constraints: BoxConstraints(
-                  minWidth: dot ? 10 : 18,
-                  minHeight: dot ? 10 : 18,
-                ),
-                padding: EdgeInsets.symmetric(horizontal: dot ? 0 : 5),
-                decoration: BoxDecoration(
-                  color: ApronColors.error,
-                  shape: dot ? BoxShape.circle : BoxShape.rectangle,
-                  borderRadius: dot ? null : BorderRadius.circular(10),
-                  border: Border.all(
-                      color: ApronDesignTheme.of(context).background, width: 2),
-                ),
-                alignment: Alignment.center,
-                child: dot
-                    ? const SizedBox(width: 4, height: 4)
-                    : Text(label,
-                        style:
-                            const TextStyle(color: Colors.white, fontSize: 10)),
-              ),
-            ),
+            child: IgnorePointer(child: marker),
           ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -206,33 +207,32 @@ class _ApronTagState extends State<ApronTag> {
   Widget build(BuildContext context) {
     if (!_visible) return const SizedBox.shrink();
     final theme = ApronDesignTheme.of(context);
-    final color = widget.primary ? theme.secondary : theme.textSecondary;
+    final color = widget.primary ? theme.primaryForeground : theme.text;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      height: 30,
+      padding: EdgeInsets.only(
+        left: 12,
+        right: widget.closable ? 6 : 12,
+      ),
       decoration: BoxDecoration(
-        color: widget.primary
-            ? theme.secondary.withValues(alpha: 0.1)
-            : theme.backgroundSecondary,
-        border: Border.all(
-            color: widget.primary
-                ? theme.secondary.withValues(alpha: 0.4)
-                : theme.border),
-        borderRadius: BorderRadius.circular(4),
+        color: widget.primary ? theme.primary : theme.disabledBackground,
+        border: widget.primary ? null : Border.all(color: theme.disabledBorder),
+        borderRadius: BorderRadius.circular(15),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         DefaultTextStyle.merge(
             style: TextStyle(color: color, fontSize: 12), child: widget.child),
         if (widget.closable) ...[
-          const SizedBox(width: 4),
+          const SizedBox(width: 6),
           InkWell(
             onTap: () {
               widget.onClose?.call();
               setState(() => _visible = false);
             },
             customBorder: const CircleBorder(),
-            child: Padding(
-              padding: const EdgeInsets.all(2),
-              child: Icon(Icons.close, size: 14, color: color),
+            child: SizedBox.square(
+              dimension: 18,
+              child: Icon(Icons.close, size: 12, color: color),
             ),
           ),
         ],
@@ -290,7 +290,7 @@ class ApronRate extends StatelessWidget {
 }
 
 /// Selectable image preview overlay with zoom and pan gestures.
-class ApronImage extends StatelessWidget {
+class ApronImage extends StatefulWidget {
   const ApronImage(
       {required this.image,
       this.width,
@@ -305,33 +305,110 @@ class ApronImage extends StatelessWidget {
   final BoxFit fit;
 
   @override
+  State<ApronImage> createState() => _ApronImageState();
+}
+
+class _ApronImageState extends State<ApronImage> {
+  bool _imageLoaded = false;
+
+  @override
+  void didUpdateWidget(covariant ApronImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.image != widget.image) _imageLoaded = false;
+  }
+
+  void _markImageLoaded() {
+    if (_imageLoaded) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_imageLoaded) setState(() => _imageLoaded = true);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final displayed = Image(
-      image: image,
-      width: width,
-      height: height,
-      fit: fit,
-      loadingBuilder: (context, child, progress) => progress == null
-          ? child
-          : SizedBox(
-              width: width,
-              height: height,
-              child: Center(
-                child: CircularProgressIndicator(
-                  value: progress.expectedTotalBytes == null
-                      ? null
-                      : progress.cumulativeBytesLoaded /
-                          progress.expectedTotalBytes!,
+    final theme = ApronDesignTheme.of(context);
+    final placeholderColor = theme.brightness == Brightness.dark
+        ? const Color(0xFF3F3F46)
+        : const Color(0xFFF4F4F5);
+    Widget placeholder({
+      required bool failed,
+      double? progress,
+    }) =>
+        Container(
+          width: widget.width,
+          height: widget.height,
+          color: placeholderColor,
+          alignment: Alignment.center,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox.square(
+                dimension: 42,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (!failed)
+                      CircularProgressIndicator(
+                        value: progress,
+                        strokeWidth: 2,
+                        color: theme.textDisabled,
+                        backgroundColor:
+                            theme.textDisabled.withValues(alpha: 0.18),
+                      ),
+                    Icon(
+                      failed
+                          ? Icons.broken_image_outlined
+                          : Icons.image_outlined,
+                      color: theme.textDisabled,
+                      size: 24,
+                    ),
+                  ],
                 ),
               ),
-            ),
-      errorBuilder: (context, error, stackTrace) => SizedBox(
-        width: width,
-        height: height,
-        child: const Center(child: Icon(Icons.broken_image_outlined)),
+              if (!failed) ...[
+                const SizedBox(height: 8),
+                Text('图片加载中',
+                    style: TextStyle(color: theme.textSecondary, fontSize: 13)),
+              ] else ...[
+                const SizedBox(height: 8),
+                Text('图片加载失败',
+                    style: TextStyle(color: theme.textSecondary, fontSize: 13)),
+              ],
+            ],
+          ),
+        );
+    final displayed = SizedBox(
+      width: widget.width,
+      height: widget.height,
+      child: Stack(
+        fit: StackFit.expand,
+        alignment: Alignment.center,
+        children: [
+          ColoredBox(color: placeholderColor),
+          Image(
+            image: widget.image,
+            width: double.infinity,
+            height: double.infinity,
+            fit: widget.fit,
+            frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+              if (wasSynchronouslyLoaded || frame != null) {
+                _markImageLoaded();
+                return AnimatedOpacity(
+                  opacity: 1,
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOut,
+                  child: child,
+                );
+              }
+              return placeholder(failed: false);
+            },
+            errorBuilder: (context, error, stackTrace) =>
+                placeholder(failed: true),
+          ),
+        ],
       ),
     );
-    if (!preview) return displayed;
+    if (!widget.preview || !_imageLoaded) return displayed;
     return GestureDetector(
       onTap: () {
         _previewScaleNotifier.value = 1;
@@ -341,65 +418,159 @@ class ApronImage extends StatelessWidget {
           barrierColor: Colors.black87,
           builder: (dialogContext) => Dialog.fullscreen(
             backgroundColor: Colors.transparent,
-            child: Stack(children: [
-              Center(
-                child: InteractiveViewer(
-                  transformationController: _previewTransformController,
-                  minScale: 0.5,
-                  maxScale: 4,
-                  onInteractionUpdate: (_) {
-                    _previewScaleNotifier.value =
-                        _previewTransformController.value.getMaxScaleOnAxis();
-                  },
-                  child: Image(image: image),
-                ),
-              ),
-              Positioned(
-                bottom: 24,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Colors.black54,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: ValueListenableBuilder<double>(
-                      valueListenable: _previewScaleNotifier,
-                      builder: (context, scale, _) => Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            tooltip: '缩小',
-                            onPressed: () => _changePreviewScale(context, 0.8),
-                            icon: const Icon(Icons.remove, color: Colors.white),
+            child: Builder(builder: (dialogContext) {
+              var viewportSize = Size.zero;
+              var gestureStartScale = 1.0;
+              var gesturePan = Offset.zero;
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final viewport = Size(
+                          constraints.maxWidth,
+                          constraints.maxHeight,
+                        );
+                        viewportSize = viewport;
+                        return InteractiveViewer(
+                          transformationController: _previewTransformController,
+                          constrained: false,
+                          clipBehavior: Clip.none,
+                          boundaryMargin: EdgeInsets.symmetric(
+                            horizontal: viewport.width,
+                            vertical: viewport.height,
                           ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: Text(
-                              '${(scale * 100).round()}%',
-                              style: const TextStyle(
-                                  color: Colors.white, fontSize: 12),
+                          // The controller matrix already scales around the
+                          // viewport center; a RenderTransform alignment here
+                          // would apply a second, platform-sensitive offset.
+                          alignment: null,
+                          minScale: 0.5,
+                          maxScale: 6,
+                          onInteractionStart: (_) {
+                            final matrix = _previewTransformController.value;
+                            gestureStartScale = matrix.getMaxScaleOnAxis();
+                            gesturePan = _previewPan(matrix, viewport);
+                          },
+                          onInteractionUpdate: (details) {
+                            final scale = (gestureStartScale * details.scale)
+                                .clamp(0.5, 6.0);
+                            gesturePan += details.focalPointDelta;
+                            _previewTransformController.value =
+                                _previewTransform(scale, gesturePan, viewport);
+                            _previewScaleNotifier.value = scale;
+                          },
+                          child: SizedBox.fromSize(
+                            size: viewport,
+                            child: Center(
+                              child: Image(
+                                image: widget.image,
+                                width: viewport.width,
+                                height: viewport.height,
+                                fit: BoxFit.contain,
+                                alignment: Alignment.center,
+                                loadingBuilder: (context, child, progress) {
+                                  if (progress == null) return child;
+                                  final value =
+                                      progress.expectedTotalBytes == null
+                                          ? null
+                                          : progress.cumulativeBytesLoaded /
+                                              progress.expectedTotalBytes!;
+                                  return SizedBox.fromSize(
+                                    size: viewport,
+                                    child: ColoredBox(
+                                      color: Colors.black54,
+                                      child: Center(
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            CircularProgressIndicator(
+                                              value: value,
+                                              color: Colors.white70,
+                                              backgroundColor: Colors.white24,
+                                            ),
+                                            const SizedBox(height: 12),
+                                            const Text('图片加载中',
+                                                style: TextStyle(
+                                                    color: Colors.white70,
+                                                    fontSize: 13)),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
                           ),
-                          IconButton(
-                            tooltip: '放大',
-                            onPressed: () => _changePreviewScale(context, 1.25),
-                            icon: const Icon(Icons.add, color: Colors.white),
+                        );
+                      },
+                    ),
+                  ),
+                  Positioned(
+                    bottom: 24,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.black54,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: ValueListenableBuilder<double>(
+                          valueListenable: _previewScaleNotifier,
+                          builder: (context, scale, _) => Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                tooltip: '缩小',
+                                onPressed: () {
+                                  final next = _nextPreviewScale(
+                                      _previewScaleNotifier.value, -1);
+                                  _previewScaleNotifier.value = next;
+                                  _previewTransformController.value =
+                                      _previewTransform(
+                                          next, gesturePan, viewportSize);
+                                },
+                                icon: const Icon(Icons.remove,
+                                    color: Colors.white),
+                              ),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4),
+                                child: Text(
+                                  '${(scale * 100).round()}%',
+                                  style: const TextStyle(
+                                      color: Colors.white, fontSize: 12),
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: '放大',
+                                onPressed: () {
+                                  final next = _nextPreviewScale(
+                                      _previewScaleNotifier.value, 1);
+                                  _previewScaleNotifier.value = next;
+                                  _previewTransformController.value =
+                                      _previewTransform(
+                                          next, gesturePan, viewportSize);
+                                },
+                                icon:
+                                    const Icon(Icons.add, color: Colors.white),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-              Positioned(
-                  right: 16,
-                  top: 16,
-                  child: IconButton(
-                      onPressed: () => Navigator.pop(dialogContext),
-                      icon: const Icon(Icons.close, color: Colors.white))),
-            ]),
+                  Positioned(
+                      right: 16,
+                      top: 16,
+                      child: IconButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          icon: const Icon(Icons.close, color: Colors.white))),
+                ],
+              );
+            }),
           ),
         );
       },
@@ -407,12 +578,30 @@ class ApronImage extends StatelessWidget {
     );
   }
 
-  static void _changePreviewScale(BuildContext context, double factor) {
-    final current = _previewScaleNotifier.value;
-    final next = (current * factor).clamp(0.5, 4.0);
-    _previewScaleNotifier.value = next;
-    _previewTransformController.value = Matrix4.identity()
-      ..scaleByDouble(next, next, 1, 1);
+  static double _nextPreviewScale(double current, int direction) {
+    const step = 0.2;
+    final relativeStep = (current - 1) / step;
+    final nextIndex = direction > 0
+        ? (relativeStep + 1e-6).floor() + 1
+        : (relativeStep - 1e-6).ceil() - 1;
+    return (1 + nextIndex * step).clamp(0.5, 6.0);
+  }
+
+  static Offset _previewPan(Matrix4 matrix, Size viewport) {
+    final scale = matrix.getMaxScaleOnAxis();
+    return Offset(
+      matrix.storage[12] - viewport.width / 2 * (1 - scale),
+      matrix.storage[13] - viewport.height / 2 * (1 - scale),
+    );
+  }
+
+  static Matrix4 _previewTransform(double scale, Offset pan, Size viewport) {
+    final centerX = viewport.width / 2;
+    final centerY = viewport.height / 2;
+    return Matrix4.identity()
+      ..translateByDouble(centerX + pan.dx, centerY + pan.dy, 0, 1)
+      ..scaleByDouble(scale, scale, 1, 1)
+      ..translateByDouble(-centerX, -centerY, 0, 1);
   }
 }
 
@@ -461,49 +650,57 @@ class ApronTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     if (tabs.isEmpty) return const SizedBox.shrink();
     final theme = ApronDesignTheme.of(context);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var tabIndex = 0; tabIndex < tabs.length; tabIndex++)
-            Padding(
-              padding: EdgeInsets.only(right: capsule ? 4 : 0),
-              child: InkWell(
-                onTap: () => onChanged(tabIndex),
-                borderRadius: BorderRadius.circular(capsule ? 20 : 4),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  height: 40,
-                  padding: EdgeInsets.symmetric(horizontal: capsule ? 20 : 15),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: capsule && tabIndex == index
-                        ? theme.text
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(capsule ? 20 : 4),
-                    border: capsule || tabIndex != index
-                        ? null
-                        : Border(
-                            bottom: BorderSide(color: theme.primary, width: 2)),
-                  ),
-                  child: Text(
-                    tabs[tabIndex],
-                    style: TextStyle(
+    return Container(
+      width: double.infinity,
+      decoration: capsule
+          ? null
+          : BoxDecoration(
+              border: Border(bottom: BorderSide(color: theme.border)),
+            ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var tabIndex = 0; tabIndex < tabs.length; tabIndex++)
+              Padding(
+                padding: EdgeInsets.only(right: capsule ? 4 : 0),
+                child: InkWell(
+                  onTap: () => onChanged(tabIndex),
+                  borderRadius: BorderRadius.circular(capsule ? 20 : 4),
+                  splashFactory: NoSplash.splashFactory,
+                  overlayColor:
+                      const WidgetStatePropertyAll(Colors.transparent),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    height: 40,
+                    padding:
+                        EdgeInsets.symmetric(horizontal: capsule ? 20 : 15),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
                       color: capsule && tabIndex == index
-                          ? theme.background
-                          : tabIndex == index
-                              ? theme.primary
-                              : theme.textDisabled,
-                      fontWeight: tabIndex == index
-                          ? FontWeight.w600
-                          : FontWeight.normal,
+                          ? theme.text
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(capsule ? 20 : 4),
+                    ),
+                    child: Text(
+                      tabs[tabIndex],
+                      style: TextStyle(
+                        color: capsule && tabIndex == index
+                            ? theme.background
+                            : tabIndex == index
+                                ? theme.text
+                                : theme.textDisabled,
+                        fontWeight: tabIndex == index
+                            ? FontWeight.w600
+                            : FontWeight.normal,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -534,14 +731,29 @@ class ApronTimeline extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.topCenter,
                   children: [
-                    if (i < items.length - 1)
-                      Positioned(
-                        top: 8,
-                        bottom: 0,
-                        child: Container(width: 1, color: theme.border),
-                      ),
+                    if (items.length > 1)
+                      if (i == 0)
+                        Positioned(
+                          top: 10,
+                          bottom: 0,
+                          child: Container(width: 1, color: theme.border),
+                        )
+                      else if (i == items.length - 1)
+                        Positioned(
+                          top: 0,
+                          height: 10,
+                          child: Container(width: 1, color: theme.border),
+                        )
+                      else
+                        Positioned(
+                          top: 0,
+                          bottom: 0,
+                          child: Container(width: 1, color: theme.border),
+                        ),
                     Positioned(
-                      top: 5,
+                      // The title uses a 20px first line, so center the 6px
+                      // node on that line (rather than on a multi-line title).
+                      top: 7,
                       child: Container(
                         width: 6,
                         height: 6,
@@ -561,7 +773,8 @@ class ApronTimeline extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(items[i].title,
-                          style: TextStyle(color: theme.text, fontSize: 14)),
+                          style: TextStyle(
+                              color: theme.text, fontSize: 14, height: 1.4)),
                       if (items[i].subtitle != null)
                         Text(items[i].subtitle!,
                             style: TextStyle(
@@ -655,6 +868,16 @@ class _QrPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _QrPainter oldDelegate) =>
-      image.moduleCount != oldDelegate.image.moduleCount;
+  bool shouldRepaint(covariant _QrPainter oldDelegate) {
+    if (image.moduleCount != oldDelegate.image.moduleCount) return true;
+    for (var row = 0; row < image.moduleCount; row++) {
+      for (var column = 0; column < image.moduleCount; column++) {
+        if (image.isDark(row, column) !=
+            oldDelegate.image.isDark(row, column)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
 }

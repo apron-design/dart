@@ -15,7 +15,7 @@ Flutter widgets based on the visual language and interaction details of [Apron D
 - `ApronAvatar` circular/square avatars in four sizes, plus overlapping groups
 - Data display: Badge, Card, Collapse, Empty, Image preview, Popover, Tabs, Tag, Timeline, Tooltip, Rate, and basic Barcode previews
 - Forms: Form, Cascader, Checkbox, Calendar, DatePicker, Input/OTP, Radio, Select, Switch, and Textarea
-- Feedback/navigation: Alert, Drawer, Message, Modal, Popconfirm, responsive modal, Spin, Skeleton, and Steps
+- Feedback/navigation: ActionSheet, Alert, Drawer, PullDownRefresh, Popconfirm, Spin, Skeleton, and Steps
 - Media: network Video and Audio players (requires an internet connection for the demo streams)
 
 

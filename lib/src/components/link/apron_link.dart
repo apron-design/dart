@@ -33,30 +33,32 @@ class _ApronLinkState extends State<ApronLink> {
   @override
   Widget build(BuildContext context) {
     final theme = ApronDesignTheme.of(context);
-    final hovered = _hovered;
-    final color = widget.danger
-        ? hovered
-            ? theme.dangerHover
-            : theme.danger
-        : switch (widget.variant) {
-            ApronLinkVariant.primary =>
-              hovered ? theme.primaryHover : theme.primary,
-            ApronLinkVariant.secondary =>
-              hovered ? theme.secondaryHover : theme.secondary,
-          };
-    final showUnderline = widget.underline == ApronLinkUnderline.always ||
-        (widget.underline == ApronLinkUnderline.hover && hovered);
+    final enabled = widget.onPressed != null;
+    final hovered = _hovered && enabled;
+    final color = !enabled
+        ? theme.textDisabled
+        : widget.danger
+            ? hovered
+                ? theme.dangerHover
+                : theme.danger
+            : switch (widget.variant) {
+                ApronLinkVariant.primary =>
+                  hovered ? theme.primaryHover : theme.primary,
+                ApronLinkVariant.secondary =>
+                  hovered ? theme.secondaryHover : theme.secondary,
+              };
+    final showUnderline = enabled &&
+        (widget.underline == ApronLinkUnderline.always ||
+            (widget.underline == ApronLinkUnderline.hover && hovered));
 
     return Semantics(
       link: true,
-      enabled: widget.onPressed != null,
+      enabled: enabled,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onPressed,
         child: MouseRegion(
-          cursor: widget.onPressed == null
-              ? SystemMouseCursors.basic
-              : SystemMouseCursors.click,
+          cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
           child: AnimatedDefaultTextStyle(
