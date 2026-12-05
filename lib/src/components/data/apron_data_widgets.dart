@@ -216,7 +216,12 @@ class _ApronTagState extends State<ApronTag> {
       ),
       decoration: BoxDecoration(
         color: widget.primary ? theme.primary : theme.disabledBackground,
-        border: widget.primary ? null : Border.all(color: theme.disabledBorder),
+        border: widget.primary
+            ? null
+            : Border.all(
+                color: theme.brightness == Brightness.dark
+                    ? ApronColors.neutral600
+                    : theme.disabledBorder),
         borderRadius: BorderRadius.circular(15),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -814,12 +819,22 @@ class ApronBarcode extends StatelessWidget {
       ApronBarcodeFormat.code128 => barcode.Barcode.code128(),
       ApronBarcodeFormat.code39 => barcode.Barcode.code39(),
     };
-    return barcode.BarcodeWidget(
-      barcode: barcodeFormat,
-      data: value,
-      width: width,
-      height: height,
-      drawText: true,
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: ColoredBox(
+        key: const ValueKey('apron_barcode_white_surface'),
+        color: Colors.white,
+        child: barcode.BarcodeWidget(
+          barcode: barcodeFormat,
+          data: value,
+          width: width,
+          height: height,
+          color: Colors.black,
+          backgroundColor: Colors.white,
+          drawText: true,
+          style: const TextStyle(color: Colors.black),
+        ),
+      ),
     );
   }
 }

@@ -63,7 +63,7 @@ class _ApronCollapseState extends State<ApronCollapse> {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: theme.border),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         children: [

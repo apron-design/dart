@@ -18,6 +18,53 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Spin uses the React-style arc indicator and keeps rotating',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(extensions: const [ApronDesignTheme.light]),
+      home: const Scaffold(body: ApronSpin(tip: '加载中')),
+    ));
+
+    final rotation = tester.widget<RotationTransition>(
+      find.byType(RotationTransition).first,
+    );
+    expect(rotation.child, isA<CustomPaint>());
+    expect(
+      tester.getSize(find.byKey(const ValueKey('apron_spin_indicator'))),
+      const Size(32, 32),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(rotation.turns.value, greaterThan(0));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Skeleton shapes share one synchronized shimmer clock',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(extensions: const [ApronDesignTheme.light]),
+      home: const Scaffold(
+        body: Column(
+          children: [
+            ApronSkeleton(width: 44, height: 44, circle: true),
+            SizedBox(height: 12),
+            ApronSkeleton(width: 220, height: 16),
+          ],
+        ),
+      ),
+    ));
+
+    final animations = tester
+        .widgetList<AnimatedBuilder>(find.byWidgetPredicate(
+          (widget) =>
+              widget is AnimatedBuilder &&
+              widget.animation is ValueNotifier<double>,
+        ))
+        .map((builder) => builder.animation)
+        .toList();
+    expect(animations, hasLength(2));
+    expect(identical(animations[0], animations[1]), isTrue);
+  });
+
   testWidgets('Alert closes when closable is enabled', (tester) async {
     await tester.pumpWidget(MaterialApp(
       theme: ThemeData(extensions: const [ApronDesignTheme.light]),
@@ -152,6 +199,42 @@ void main() {
     expect(canceled, isTrue);
   });
 
+  testWidgets('ActionSheet can switch to the card theme', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(extensions: const [ApronDesignTheme.light]),
+      home: Builder(
+        builder: (builderContext) {
+          context = builderContext;
+          return Scaffold(
+            body: TextButton(
+              onPressed: () => ApronActionSheet.show<void>(
+                context: context,
+                theme: ApronActionSheetTheme.card,
+                items: const [ApronActionSheetItem(title: '卡片菜单项')],
+              ),
+              child: const Text('打开卡片菜单'),
+            ),
+          );
+        },
+      ),
+    ));
+
+    await tester.tap(find.text('打开卡片菜单'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('apron_action_sheet_card_group')),
+        findsOneWidget);
+    expect(find.text('卡片菜单项'), findsOneWidget);
+    final cardRect = tester
+        .getRect(find.byKey(const ValueKey('apron_action_sheet_card_group')));
+    final cancelRect = tester
+        .getRect(find.byKey(const ValueKey('apron_action_sheet_card_cancel')));
+    expect(cardRect.left, greaterThan(0));
+    expect(cardRect.right, lessThan(800));
+    expect(cancelRect.bottom,
+        closeTo(tester.getSize(find.byType(Scaffold)).height - 10, 1));
+  });
+
   testWidgets('Popconfirm shows custom labels and calls the selected action',
       (tester) async {
     var confirmed = false;
@@ -203,6 +286,47 @@ void main() {
     expect(selected, 'a');
   });
 
+  testWidgets('Select updates the wheel highlight as the value scrolls',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(extensions: const [ApronDesignTheme.light]),
+      home: Scaffold(
+        body: Center(
+          child: ApronSelect<String>(
+            value: 'a',
+            hint: '选择城市',
+            onChanged: (_) {},
+            items: const [
+              DropdownMenuItem(value: 'a', child: Text('城市甲')),
+              DropdownMenuItem(value: 'b', child: Text('城市乙')),
+              DropdownMenuItem(value: 'c', child: Text('城市丙')),
+            ],
+          ),
+        ),
+      ),
+    ));
+
+    await tester.tap(find.text('城市甲'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('城市甲').last, const Offset(0, -48));
+    await tester.pumpAndSettle();
+
+    final selectedOpacity = tester.widget<Opacity>(find
+        .ancestor(
+          of: find.text('城市乙').last,
+          matching: find.byType(Opacity),
+        )
+        .first);
+    final adjacentOpacity = tester.widget<Opacity>(find
+        .ancestor(
+          of: find.text('城市甲').last,
+          matching: find.byType(Opacity),
+        )
+        .first);
+    expect(selectedOpacity.opacity, 1);
+    expect(adjacentOpacity.opacity, .62);
+  });
+
   testWidgets('Popconfirm stays within viewport near a screen edge',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
@@ -230,5 +354,32 @@ void main() {
     expect(panel.top, greaterThanOrEqualTo(0));
     expect(panel.bottom, lessThanOrEqualTo(600));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Popconfirm arrow sits directly against the panel',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(extensions: const [ApronDesignTheme.light]),
+      home: Scaffold(
+        body: Center(
+          child: ApronPopconfirm(
+            title: '确认操作',
+            placement: ApronPopconfirmPlacement.bottom,
+            child: ApronButton(onPressed: () {}, child: const Text('触发')),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('触发'));
+    await tester.pumpAndSettle();
+
+    final arrow = tester.getRect(
+      find.byKey(const ValueKey('apron_popconfirm_arrow')),
+    );
+    final trigger = tester.getRect(find.ancestor(
+      of: find.text('触发'),
+      matching: find.byType(ApronButton),
+    ));
+    expect(arrow.top, closeTo(trigger.bottom, 1));
   });
 }

@@ -42,64 +42,105 @@ class ApronCheckbox extends StatelessWidget {
         : theme.brightness == Brightness.dark
             ? ApronColors.primary200
             : ApronColors.primary500;
+    final hiddenNativeMarkColor = active
+        ? ApronColors.success
+        : indeterminate || !value
+            ? (theme.brightness == Brightness.dark
+                ? ApronColors.neutral800
+                : ApronColors.neutral100)
+            : (theme.brightness == Brightness.dark
+                ? ApronColors.neutral700
+                : ApronColors.neutral200);
     final control = InkWell(
-      onTap: !active ? null : () => onChanged!(!value),
+      onTap: !active ? null : () => onChanged!(indeterminate ? true : !value),
       child: SizedBox(
-        width: 25,
-        height: 25,
-        child: Checkbox(
-          value: indeterminate ? null : value,
-          tristate: indeterminate,
-          onChanged: active ? (v) => onChanged?.call(v ?? false) : null,
-          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          visualDensity: VisualDensity.compact,
-          side: BorderSide(
-            color: !active
-                ? (theme.brightness == Brightness.dark
-                    ? ApronColors.neutral700
-                    : ApronColors.neutral200)
-                : theme.brightness == Brightness.dark
-                    ? ApronColors.neutral600
-                    : ApronColors.neutral300,
-            width: 1.5,
+        width: 40,
+        height: 40,
+        child: Center(
+          child: Transform.scale(
+            scale: 1.4,
+            child: IgnorePointer(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Checkbox(
+                    value: indeterminate ? null : value,
+                    tristate: indeterminate,
+                    onChanged:
+                        active ? (v) => onChanged?.call(v ?? false) : null,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    visualDensity: VisualDensity.compact,
+                    side: BorderSide(
+                      color: !active
+                          ? (theme.brightness == Brightness.dark
+                              ? ApronColors.neutral700
+                              : ApronColors.neutral200)
+                          : theme.brightness == Brightness.dark
+                              ? ApronColors.neutral600
+                              : ApronColors.neutral300,
+                      width: 1.5,
+                    ),
+                    fillColor: WidgetStateProperty.resolveWith((states) {
+                      if (indeterminate && active) return ApronColors.success;
+                      if (states.contains(WidgetState.disabled)) {
+                        return states.contains(WidgetState.selected)
+                            ? (theme.brightness == Brightness.dark
+                                ? ApronColors.neutral700
+                                : ApronColors.neutral200)
+                            : (theme.brightness == Brightness.dark
+                                ? ApronColors.neutral800
+                                : ApronColors.neutral100);
+                      }
+                      return states.contains(WidgetState.selected)
+                          ? ApronColors.success
+                          : (theme.brightness == Brightness.dark
+                              ? ApronColors.neutral800
+                              : Colors.white);
+                    }),
+                    checkColor: hiddenNativeMarkColor,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6)),
+                  ),
+                  if (value || indeterminate)
+                    Icon(
+                      indeterminate ? Icons.remove : Icons.check,
+                      size: 12,
+                      color: active ? Colors.white : ApronColors.neutral400,
+                    ),
+                ],
+              ),
+            ),
           ),
-          fillColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.disabled)) {
-              return states.contains(WidgetState.selected)
-                  ? (theme.brightness == Brightness.dark
-                      ? ApronColors.neutral700
-                      : ApronColors.neutral200)
-                  : (theme.brightness == Brightness.dark
-                      ? ApronColors.neutral800
-                      : ApronColors.neutral100);
-            }
-            return states.contains(WidgetState.selected)
-                ? ApronColors.success
-                : (theme.brightness == Brightness.dark
-                    ? ApronColors.neutral800
-                    : Colors.white);
-          }),
-          checkColor: active ? Colors.white : ApronColors.neutral400,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         ),
       ),
     );
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      control,
-      if (label != null) ...[
-        const SizedBox(width: 10),
-        if (labelClickable)
-          GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: active ? () => onChanged!(!value) : null,
-            child: DefaultTextStyle.merge(
-                style: TextStyle(color: foreground), child: label!),
-          )
-        else
-          DefaultTextStyle.merge(
-              style: TextStyle(color: foreground), child: label!),
-      ],
-    ]);
+    final alignedControl = label == null
+        ? control
+        : Transform.translate(
+            offset: const Offset(0, -10),
+            child: control,
+          );
+    return Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          alignedControl,
+          if (label != null) ...[
+            const SizedBox(width: 4),
+            if (labelClickable)
+              GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: active
+                    ? () => onChanged!(indeterminate ? true : !value)
+                    : null,
+                child: DefaultTextStyle.merge(
+                    style: TextStyle(color: foreground), child: label!),
+              )
+            else
+              DefaultTextStyle.merge(
+                  style: TextStyle(color: foreground), child: label!),
+          ],
+        ]);
   }
 }
 
@@ -128,52 +169,69 @@ class ApronRadio<T> extends StatelessWidget {
         : theme.brightness == Brightness.dark
             ? ApronColors.primary200
             : ApronColors.primary500;
-    return RadioGroup<T>(
-      groupValue: groupValue,
-      onChanged: (selected) => onChanged?.call(selected),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        InkWell(
-          onTap: enabled ? () => onChanged?.call(value) : null,
-          child: SizedBox(
-            width: 25,
-            height: 25,
-            child: Radio<T>(
-              value: value,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              visualDensity: VisualDensity.compact,
-              fillColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.disabled)) {
-                  return selected
-                      ? (theme.brightness == Brightness.dark
-                          ? ApronColors.neutral600
-                          : ApronColors.neutral400)
+    final control = InkWell(
+      onTap: enabled ? () => onChanged?.call(value) : null,
+      child: SizedBox(
+        width: 40,
+        height: 40,
+        child: Center(
+          child: Transform.scale(
+            scale: 1.4,
+            child: IgnorePointer(
+              child: Radio<T>(
+                value: value,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: VisualDensity.compact,
+                fillColor: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.disabled)) {
+                    return selected
+                        ? (theme.brightness == Brightness.dark
+                            ? ApronColors.neutral600
+                            : ApronColors.neutral400)
+                        : (theme.brightness == Brightness.dark
+                            ? ApronColors.neutral700
+                            : ApronColors.neutral200);
+                  }
+                  return states.contains(WidgetState.selected)
+                      ? ApronColors.success
                       : (theme.brightness == Brightness.dark
-                          ? ApronColors.neutral700
-                          : ApronColors.neutral200);
-                }
-                return states.contains(WidgetState.selected)
-                    ? ApronColors.success
-                    : (theme.brightness == Brightness.dark
-                        ? ApronColors.neutral600
-                        : ApronColors.neutral300);
-              }),
+                          ? ApronColors.neutral600
+                          : ApronColors.neutral300);
+                }),
+              ),
             ),
           ),
         ),
-        if (label != null) ...[
-          const SizedBox(width: 10),
-          if (labelClickable)
-            GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: enabled ? () => onChanged?.call(value) : null,
-              child: DefaultTextStyle.merge(
-                  style: TextStyle(color: foreground), child: label!),
-            )
-          else
-            DefaultTextStyle.merge(
-                style: TextStyle(color: foreground), child: label!),
-        ],
-      ]),
+      ),
+    );
+    final alignedControl = label == null
+        ? control
+        : Transform.translate(
+            offset: const Offset(0, -10),
+            child: control,
+          );
+    return RadioGroup<T>(
+      groupValue: groupValue,
+      onChanged: (selected) => onChanged?.call(selected),
+      child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            alignedControl,
+            if (label != null) ...[
+              const SizedBox(width: 4),
+              if (labelClickable)
+                GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: enabled ? () => onChanged?.call(value) : null,
+                  child: DefaultTextStyle.merge(
+                      style: TextStyle(color: foreground), child: label!),
+                )
+              else
+                DefaultTextStyle.merge(
+                    style: TextStyle(color: foreground), child: label!),
+            ],
+          ]),
     );
   }
 }
@@ -409,7 +467,8 @@ class _ApronInputState extends State<ApronInput> {
           }
           widget.onChanged?.call(value);
         },
-        style: TextStyle(color: theme.text, fontSize: 14),
+        style: TextStyle(
+            color: theme.text, fontSize: widget.maxLines > 1 ? 18 : 16),
         decoration: InputDecoration(
           labelText: widget.floatingLabel ? widget.label : null,
           hintText: widget.hintText,
@@ -455,7 +514,9 @@ class _ApronInputState extends State<ApronInput> {
           isDense: true,
           filled: true,
           fillColor: fillColor,
-          hintStyle: TextStyle(color: theme.textDisabled, fontSize: 14),
+          hintStyle: TextStyle(
+              color: theme.textDisabled,
+              fontSize: widget.maxLines > 1 ? 18 : 16),
           helperStyle: TextStyle(color: theme.textSecondary, fontSize: 12),
           errorStyle: const TextStyle(
               color: ApronColors.error, fontSize: 12, height: 1.4),
@@ -476,7 +537,7 @@ class _ApronInputState extends State<ApronInput> {
                 : _focused
                     ? theme.primary
                     : theme.textSecondary,
-            fontSize: 13,
+            fontSize: 16,
           ),
           errorBorder: outline(ApronColors.error),
           focusedErrorBorder: outline(ApronColors.error, width: 1.5),
@@ -550,39 +611,43 @@ class ApronSelect<T> extends StatelessWidget {
                 onLeadingPressed: (ctx) => Navigator.of(ctx).pop(),
                 trailingButtonText: '确定',
                 onTrailingPressed: (ctx) => Navigator.of(ctx).pop(draft),
-                child: SizedBox(
-                  height: 216,
-                  child: ListWheelScrollView.useDelegate(
-                    controller: index,
-                    itemExtent: 48,
-                    diameterRatio: 1.8,
-                    physics: const FixedExtentScrollPhysics(),
-                    onSelectedItemChanged: (value) => draft = value,
-                    childDelegate: ListWheelChildBuilderDelegate(
-                      childCount: items.length,
-                      builder: (ctx, i) {
-                        final distance = (i - draft).abs();
-                        final selected = i == draft;
-                        return Center(
-                          child: Opacity(
-                            opacity: selected
-                                ? 1
-                                : distance == 1
-                                    ? .62
-                                    : .34,
-                            child: DefaultTextStyle.merge(
-                              style: TextStyle(
-                                color: theme.text,
-                                fontSize: selected ? 17 : 16,
-                                fontWeight: selected
-                                    ? FontWeight.w600
-                                    : FontWeight.normal,
+                child: StatefulBuilder(
+                  builder: (context, setState) => SizedBox(
+                    height: 216,
+                    child: ListWheelScrollView.useDelegate(
+                      controller: index,
+                      itemExtent: 48,
+                      diameterRatio: 1.8,
+                      physics: const FixedExtentScrollPhysics(),
+                      onSelectedItemChanged: (value) => setState(() {
+                        draft = value;
+                      }),
+                      childDelegate: ListWheelChildBuilderDelegate(
+                        childCount: items.length,
+                        builder: (ctx, i) {
+                          final distance = (i - draft).abs();
+                          final selected = i == draft;
+                          return Center(
+                            child: Opacity(
+                              opacity: selected
+                                  ? 1
+                                  : distance == 1
+                                      ? .62
+                                      : .34,
+                              child: DefaultTextStyle.merge(
+                                style: TextStyle(
+                                  color: theme.text,
+                                  fontSize: selected ? 17 : 16,
+                                  fontWeight: selected
+                                      ? FontWeight.w600
+                                      : FontWeight.normal,
+                                ),
+                                child: items[i].child,
                               ),
-                              child: items[i].child,
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
@@ -1005,9 +1070,8 @@ class _ApronCalendarState extends State<ApronCalendar> {
     final border = theme.border;
     final text = theme.text;
     final muted = colors ? ApronColors.neutral400 : ApronColors.neutral400;
-    final selectedFill =
-        colors ? ApronColors.neutral900 : ApronColors.primary500;
-    final selectedText = Colors.white;
+    final selectedFill = colors ? Colors.white : ApronColors.primary500;
+    final selectedText = colors ? ApronColors.neutral900 : Colors.white;
     final accentFill =
         colors ? const Color(0xFF102A43) : ApronColors.secondary50;
     final accentText =

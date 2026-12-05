@@ -94,6 +94,90 @@ void main() {
         surface.right - content.right, closeTo(content.left - surface.left, 1));
   });
 
+  testWidgets('top and bottom drawers inset content horizontally',
+      (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (builderContext) {
+          context = builderContext;
+          return Scaffold(
+            body: TextButton(
+              onPressed: () => ApronDrawer.show<void>(
+                context: context,
+                placement: ApronDrawerPlacement.bottom,
+                child: const SizedBox(
+                  key: ValueKey('vertical_drawer_content'),
+                  height: 40,
+                  width: double.infinity,
+                ),
+              ),
+              child: const Text('Open'),
+            ),
+          );
+        },
+      ),
+    ));
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    final panel =
+        tester.getRect(find.byKey(const ValueKey('apron_drawer_surface')));
+    final content =
+        tester.getRect(find.byKey(const ValueKey('vertical_drawer_content')));
+    expect(content.left - panel.left, closeTo(12, 1));
+    expect(panel.right - content.right, closeTo(12, 1));
+  });
+
+  testWidgets('vertical drawers separate content from the action header',
+      (tester) async {
+    late BuildContext context;
+    var placement = ApronDrawerPlacement.top;
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(builder: (builderContext) {
+        context = builderContext;
+        return Scaffold(
+          body: TextButton(
+            onPressed: () => ApronDrawer.show<void>(
+              context: context,
+              placement: placement,
+              title: placement == ApronDrawerPlacement.top ? '顶部' : '底部',
+              leadingButtonText: '取消',
+              trailingButtonText: '完成',
+              child: const SizedBox(
+                key: ValueKey('vertical_action_content'),
+                height: 48,
+                child: Text('操作内容'),
+              ),
+            ),
+            child: const Text('Open'),
+          ),
+        );
+      }),
+    ));
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    var content =
+        tester.getRect(find.byKey(const ValueKey('vertical_action_content')));
+    var divider = tester.getRect(find.byType(Divider));
+    var header = tester.getRect(find.text('顶部'));
+    expect(content.bottom, lessThanOrEqualTo(divider.top));
+    expect(divider.bottom, lessThanOrEqualTo(header.top));
+
+    await tester.tapAt(const Offset(400, 400));
+    await tester.pumpAndSettle();
+    placement = ApronDrawerPlacement.bottom;
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    content =
+        tester.getRect(find.byKey(const ValueKey('vertical_action_content')));
+    divider = tester.getRect(find.byType(Divider));
+    header = tester.getRect(find.text('底部'));
+    expect(header.bottom, lessThanOrEqualTo(divider.top));
+    expect(divider.bottom, lessThanOrEqualTo(content.top));
+  });
+
   testWidgets('keeps scroll position when keepScrollPlace is enabled',
       (tester) async {
     Future<void> openDrawer(BuildContext context) async {

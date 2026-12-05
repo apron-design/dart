@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import '../button/apron_button.dart';
@@ -35,7 +39,7 @@ class _ApronAlertState extends State<ApronAlert> {
       decoration: BoxDecoration(
           color: theme.backgroundElevated,
           border: Border.all(color: theme.border),
-          borderRadius: BorderRadius.circular(6)),
+          borderRadius: BorderRadius.circular(12)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(icon, color: color, size: 20),
         const SizedBox(width: 10),
@@ -67,34 +71,87 @@ class _ApronAlertState extends State<ApronAlert> {
   }
 }
 
-class ApronSpin extends StatelessWidget {
+class ApronSpin extends StatefulWidget {
   const ApronSpin({this.loading = true, this.tip, this.child, super.key});
   final bool loading;
   final String? tip;
   final Widget? child;
+
+  @override
+  State<ApronSpin> createState() => _ApronSpinState();
+}
+
+class _ApronSpinState extends State<ApronSpin>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _rotation = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 1),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _rotation.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (!loading) return child ?? const SizedBox.shrink();
+    if (!widget.loading) return widget.child ?? const SizedBox.shrink();
     final theme = ApronDesignTheme.of(context);
     final indicator = Column(mainAxisSize: MainAxisSize.min, children: [
       SizedBox(
-          width: 24,
-          height: 24,
-          child: CircularProgressIndicator(
-              strokeWidth: 2, color: theme.secondary)),
-      if (tip != null) ...[
+        width: 32,
+        height: 32,
+        child: RotationTransition(
+          turns: _rotation,
+          child: CustomPaint(
+            key: const ValueKey('apron_spin_indicator'),
+            painter: _ApronSpinPainter(theme.secondary),
+          ),
+        ),
+      ),
+      if (widget.tip != null) ...[
         const SizedBox(height: 8),
-        Text(tip!, style: TextStyle(color: theme.textSecondary))
+        Text(widget.tip!, style: TextStyle(color: theme.textSecondary))
       ],
     ]);
-    if (child == null) return Center(child: indicator);
+    if (widget.child == null) return Center(child: indicator);
     return Stack(alignment: Alignment.center, children: [
-      child!,
+      widget.child!,
       Positioned.fill(
           child: ColoredBox(color: theme.background.withValues(alpha: 0.65))),
       indicator
     ]);
   }
+}
+
+class _ApronSpinPainter extends CustomPainter {
+  const _ApronSpinPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (size.shortestSide - 3) / 2;
+    final bounds = Rect.fromCircle(center: center, radius: radius);
+    final trackPaint = Paint()
+      ..color = color.withValues(alpha: 0.25)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    final arcPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas.drawCircle(center, radius, trackPaint);
+    canvas.drawArc(bounds, -math.pi / 2, -math.pi / 2, false, arcPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ApronSpinPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 /// General-purpose pull-to-refresh wrapper for a vertical scrollable.
@@ -152,16 +209,16 @@ class ApronSkeleton extends StatefulWidget {
   State<ApronSkeleton> createState() => _ApronSkeletonState();
 }
 
-class _ApronSkeletonState extends State<ApronSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1450),
-  )..repeat();
+class _ApronSkeletonState extends State<ApronSkeleton> {
+  @override
+  void initState() {
+    super.initState();
+    _ApronSkeletonClock.attach();
+  }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _ApronSkeletonClock.detach();
     super.dispose();
   }
 
@@ -172,12 +229,12 @@ class _ApronSkeletonState extends State<ApronSkeleton>
     final softHighlight = Color.lerp(
       baseColor,
       Colors.white,
-      theme.brightness == Brightness.dark ? 0.10 : 0.42,
+      theme.brightness == Brightness.dark ? 0.08 : 0.28,
     )!;
     final highlightColor = Color.lerp(
       baseColor,
       Colors.white,
-      theme.brightness == Brightness.dark ? 0.18 : 0.62,
+      theme.brightness == Brightness.dark ? 0.14 : 0.42,
     )!;
     Widget block({double? widthFactor}) => FractionallySizedBox(
         widthFactor: widthFactor,
@@ -202,17 +259,17 @@ class _ApronSkeletonState extends State<ApronSkeleton>
       ],
     );
     return AnimatedBuilder(
-      animation: _controller,
+      animation: _ApronSkeletonClock.progress,
       builder: (context, child) => ShaderMask(
         blendMode: BlendMode.srcATop,
         shaderCallback: (bounds) {
-          final progress = _controller.value;
-          return LinearGradient(
-            // A wider, low-contrast diagonal band reads as a soft sheen rather
-            // than a hard-edged horizontal stripe.
-            begin: Alignment(-1.8 + progress * 3.6, -1.8),
-            end: Alignment(-0.8 + progress * 3.6, -0.8),
-            colors: [
+          final progress = _ApronSkeletonClock.progress.value;
+          final startX =
+              -bounds.height + progress * (bounds.width + bounds.height * 2);
+          return ui.Gradient.linear(
+            Offset(startX, 0),
+            Offset(startX + bounds.height, bounds.height),
+            [
               baseColor,
               baseColor,
               softHighlight,
@@ -220,13 +277,41 @@ class _ApronSkeletonState extends State<ApronSkeleton>
               softHighlight,
               baseColor,
             ],
-            stops: const [0, 0.28, 0.42, 0.5, 0.58, 0.76],
-          ).createShader(bounds);
+            const [0, 0.18, 0.34, 0.5, 0.66, 0.84],
+          );
         },
         child: child,
       ),
       child: skeleton,
     );
+  }
+}
+
+/// One shared shimmer clock keeps avatar, text, and card skeletons in phase.
+class _ApronSkeletonClock {
+  static const _cycle = Duration(milliseconds: 1450);
+  static final _stopwatch = Stopwatch()..start();
+  static final progress = ValueNotifier<double>(0);
+  static Timer? _timer;
+  static int _users = 0;
+
+  static double get _currentProgress =>
+      (_stopwatch.elapsedMilliseconds % _cycle.inMilliseconds) /
+      _cycle.inMilliseconds;
+
+  static void attach() {
+    _users++;
+    _timer ??= Timer.periodic(const Duration(milliseconds: 16), (_) {
+      progress.value = _currentProgress;
+    });
+  }
+
+  static void detach() {
+    if (_users > 0) _users--;
+    if (_users == 0) {
+      _timer?.cancel();
+      _timer = null;
+    }
   }
 }
 
@@ -281,9 +366,9 @@ class ApronSteps extends StatelessWidget {
     final theme = ApronDesignTheme.of(context);
     final completed = theme.brightness == Brightness.dark
         ? ApronColors.success
-        : const Color(0xFF16A34A);
+        : const Color(0xFF1BBA48);
     final currentColor = theme.brightness == Brightness.dark
-        ? ApronColors.neutral300
+        ? ApronColors.primary400
         : ApronColors.primary500;
     final pending = theme.brightness == Brightness.dark
         ? ApronColors.neutral600
@@ -306,7 +391,7 @@ class ApronSteps extends StatelessWidget {
         ApronStepStatus.pending => pendingText,
       };
       return SizedBox(
-        width: 88,
+        width: double.infinity,
         child: Text(
           label,
           maxLines: 2,
@@ -383,20 +468,33 @@ class ApronSteps extends StatelessWidget {
       }
     }
 
-    Widget connector(int index) {
-      final status = _statusAt(index);
-      final nextStatus = _statusAt(index + 1);
-      final gradient = switch ((status, nextStatus)) {
-        (ApronStepStatus.completed, ApronStepStatus.completed) =>
-          LinearGradient(colors: [completed, completed]),
-        (ApronStepStatus.completed, ApronStepStatus.current) =>
-          LinearGradient(colors: [completed, currentColor]),
-        (ApronStepStatus.current, ApronStepStatus.pending) =>
-          LinearGradient(colors: [currentColor, pending]),
-        _ => LinearGradient(colors: [pending, pending]),
+    Widget lineBetween(int leftIndex, int rightIndex,
+        {required bool rightHalf}) {
+      final leftStatus = _statusAt(leftIndex);
+      final rightStatus = _statusAt(rightIndex);
+      final (start, end) = switch ((leftStatus, rightStatus)) {
+        (ApronStepStatus.completed, ApronStepStatus.completed) => (
+            completed,
+            completed
+          ),
+        (ApronStepStatus.completed, ApronStepStatus.current) => (
+            completed,
+            currentColor
+          ),
+        (ApronStepStatus.current, ApronStepStatus.pending) => (
+            currentColor,
+            pending
+          ),
+        _ => (pending, pending),
       };
+      final midpoint = Color.lerp(start, end, .5)!;
+      final gradient = LinearGradient(
+        colors: rightHalf ? [start, midpoint] : [midpoint, end],
+      );
       return Expanded(
         child: Container(
+          key: ValueKey(
+              'apron_steps_line_${leftIndex}_${rightIndex}_$rightHalf'),
           height: 4,
           decoration: BoxDecoration(gradient: gradient),
         ),
@@ -413,15 +511,25 @@ class ApronSteps extends StatelessWidget {
           ApronStepStatus.pending => '未开始',
         }}',
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (labelPlacement != ApronStepLabelPlacement.bottom)
               Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: labelFor(index, top: true)),
             Row(children: [
-              iconFor(status),
-              if (index < data.length - 1) connector(index),
+              if (index > 0)
+                lineBetween(index - 1, index, rightHalf: false)
+              else
+                const Expanded(child: SizedBox()),
+              KeyedSubtree(
+                key: ValueKey('apron_step_node_$index'),
+                child: iconFor(status),
+              ),
+              if (index < data.length - 1)
+                lineBetween(index, index + 1, rightHalf: true)
+              else
+                const Expanded(child: SizedBox()),
             ]),
             if (labelPlacement != ApronStepLabelPlacement.top)
               Padding(
@@ -530,15 +638,14 @@ class _ApronPopconfirmState extends State<ApronPopconfirm> {
         }
         final left = (targetRect.center.dx - panelWidth / 2)
             .clamp(edge, viewport.width - edge - panelWidth);
-        final preferredTop = placeAbove
-            ? targetRect.top - popupHeight - 4
-            : targetRect.bottom + 4;
+        final preferredTop =
+            placeAbove ? targetRect.top - popupHeight : targetRect.bottom;
         final top = preferredTop.clamp(
           edge,
           (viewport.height - edge - popupHeight).clamp(edge, viewport.height),
         );
         final arrowLeft =
-            (targetRect.center.dx - left - 8).clamp(18.0, panelWidth - 34);
+            (targetRect.center.dx - left - 9).clamp(18.0, panelWidth - 36);
         final panel = Container(
           key: _panelKey,
           width: panelWidth,
@@ -628,25 +735,38 @@ class _ApronPopconfirmState extends State<ApronPopconfirm> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (!placeAbove) ...[
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Padding(
-                          padding: EdgeInsets.only(left: arrowLeft),
-                          child: _arrow(theme.backgroundElevated, top: false),
-                        ),
+                    if (!placeAbove)
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: arrowHeight),
+                            child: panel,
+                          ),
+                          Positioned(
+                            left: arrowLeft,
+                            top: 0,
+                            child: _arrow(theme.backgroundElevated,
+                                border: theme.border, pointsDown: false),
+                          ),
+                        ],
+                      )
+                    else
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: arrowHeight),
+                            child: panel,
+                          ),
+                          Positioned(
+                            left: arrowLeft,
+                            bottom: 0,
+                            child: _arrow(theme.backgroundElevated,
+                                border: theme.border, pointsDown: true),
+                          ),
+                        ],
                       ),
-                      panel,
-                    ] else ...[
-                      panel,
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Padding(
-                          padding: EdgeInsets.only(left: arrowLeft),
-                          child: _arrow(theme.backgroundElevated, top: true),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),
@@ -657,10 +777,14 @@ class _ApronPopconfirmState extends State<ApronPopconfirm> {
     );
   }
 
-  Widget _arrow(Color color, {required bool top}) => SizedBox(
-        width: 16,
-        height: 8,
-        child: CustomPaint(painter: _ApronPopconfirmArrowPainter(color, top)),
+  Widget _arrow(Color color,
+          {required Color border, required bool pointsDown}) =>
+      SizedBox(
+        key: const ValueKey('apron_popconfirm_arrow'),
+        width: 18,
+        height: 10,
+        child: CustomPaint(
+            painter: _ApronPopconfirmArrowPainter(color, border, pointsDown)),
       );
 
   @override
@@ -680,23 +804,39 @@ class _ApronPopconfirmState extends State<ApronPopconfirm> {
 }
 
 class _ApronPopconfirmArrowPainter extends CustomPainter {
-  const _ApronPopconfirmArrowPainter(this.color, this.pointsDown);
+  const _ApronPopconfirmArrowPainter(this.color, this.border, this.pointsDown);
   final Color color;
+  final Color border;
   final bool pointsDown;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final baseY = pointsDown ? 0.0 : size.height;
+    final tipY = pointsDown ? size.height : 0.0;
     final path = Path()
-      ..moveTo(0, pointsDown ? 0 : size.height)
-      ..lineTo(size.width / 2, pointsDown ? size.height : 0)
-      ..lineTo(size.width, pointsDown ? 0 : size.height)
+      ..moveTo(0, baseY)
+      ..lineTo(size.width / 2, tipY)
+      ..lineTo(size.width, baseY)
       ..close();
     canvas.drawPath(path, Paint()..color = color);
+    final sides = Path()
+      ..moveTo(0, baseY)
+      ..lineTo(size.width / 2, tipY)
+      ..lineTo(size.width, baseY);
+    canvas.drawPath(
+      sides,
+      Paint()
+        ..color = border
+        ..strokeWidth = 1
+        ..style = PaintingStyle.stroke,
+    );
   }
 
   @override
   bool shouldRepaint(covariant _ApronPopconfirmArrowPainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.pointsDown != pointsDown;
+      oldDelegate.color != color ||
+      oldDelegate.border != border ||
+      oldDelegate.pointsDown != pointsDown;
 }
 
 enum ApronDrawerPlacement { left, right, top, bottom }
@@ -726,6 +866,7 @@ class ApronDrawer {
       bool barrierDismissible = true,
       double width = 300,
       double? height,
+      double horizontalContentPadding = 12,
       bool keepScrollPlace = false}) {
     if (!keepScrollPlace) _savedScrollOffset = 0;
     return showGeneralDialog<T>(
@@ -784,77 +925,94 @@ class ApronDrawer {
                           ? MainAxisSize.min
                           : MainAxisSize.max,
                       children: [
-                        if (title != null ||
-                            leadingButtonText != null ||
-                            trailingButtonText != null)
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(
-                                12,
-                                placement == ApronDrawerPlacement.bottom
-                                    ? 12
-                                    : 8,
-                                12,
-                                8),
-                            child: Row(
-                              children: [
-                                if (isVertical && leadingButtonText != null)
-                                  ApronButton(
-                                    size: ApronButtonSize.sm,
-                                    variant: ApronButtonVariant.standard,
-                                    onPressed: onLeadingPressed == null
-                                        ? null
-                                        : () => onLeadingPressed(context),
-                                    child: Text(leadingButtonText),
-                                  )
-                                else if (isVertical && title != null)
-                                  const SizedBox(width: 64),
-                                Expanded(
-                                  child: Text(title ?? '',
-                                      textAlign: isVertical
-                                          ? TextAlign.center
-                                          : TextAlign.left,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                          color:
-                                              ApronDesignTheme.of(context).text,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600)),
+                        if (placement == ApronDrawerPlacement.top) ...[
+                          if (height == null && isVertical)
+                            Flexible(
+                              fit: FlexFit.loose,
+                              child: _ApronDrawerScrollScope(
+                                keepScrollPlace: keepScrollPlace,
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: horizontalContentPadding),
+                                  child: child,
                                 ),
-                                if (isVertical && trailingButtonText != null)
-                                  ApronButton(
-                                    size: ApronButtonSize.sm,
-                                    onPressed: onTrailingPressed == null
-                                        ? null
-                                        : () => onTrailingPressed(context),
-                                    child: Text(trailingButtonText),
-                                  )
-                                else if (isVertical && title != null)
-                                  const SizedBox(width: 64),
-                              ],
+                              ),
+                            )
+                          else
+                            Expanded(
+                              child: _ApronDrawerScrollScope(
+                                keepScrollPlace: keepScrollPlace,
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: horizontalContentPadding),
+                                  child: child,
+                                ),
+                              ),
                             ),
-                          ),
-                        if (height == null && isVertical)
-                          Flexible(
-                            fit: FlexFit.loose,
-                            child: _ApronDrawerScrollScope(
-                              keepScrollPlace: keepScrollPlace,
-                              child: child,
+                          if (title != null ||
+                              leadingButtonText != null ||
+                              trailingButtonText != null) ...[
+                            Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: ApronDesignTheme.of(context).border,
                             ),
-                          )
-                        else
-                          Expanded(
-                            child: _ApronDrawerScrollScope(
-                              keepScrollPlace: keepScrollPlace,
-                              child: isVertical
-                                  ? child
-                                  : Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 12),
-                                      child: child,
-                                    ),
+                            _ApronDrawerHeader(
+                              title: title,
+                              leadingButtonText: leadingButtonText,
+                              onLeadingPressed: onLeadingPressed,
+                              trailingButtonText: trailingButtonText,
+                              onTrailingPressed: onTrailingPressed,
+                              isVertical: isVertical,
+                              placement: placement,
                             ),
-                          ),
+                          ],
+                        ] else ...[
+                          if (title != null ||
+                              leadingButtonText != null ||
+                              trailingButtonText != null)
+                            _ApronDrawerHeader(
+                              title: title,
+                              leadingButtonText: leadingButtonText,
+                              onLeadingPressed: onLeadingPressed,
+                              trailingButtonText: trailingButtonText,
+                              onTrailingPressed: onTrailingPressed,
+                              isVertical: isVertical,
+                              placement: placement,
+                            ),
+                          if (placement == ApronDrawerPlacement.bottom &&
+                              (title != null ||
+                                  leadingButtonText != null ||
+                                  trailingButtonText != null))
+                            Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: ApronDesignTheme.of(context).border,
+                            ),
+                          if (height == null && isVertical)
+                            Flexible(
+                              fit: FlexFit.loose,
+                              child: _ApronDrawerScrollScope(
+                                keepScrollPlace: keepScrollPlace,
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: horizontalContentPadding),
+                                  child: child,
+                                ),
+                              ),
+                            )
+                          else
+                            Expanded(
+                              child: _ApronDrawerScrollScope(
+                                keepScrollPlace: keepScrollPlace,
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: horizontalContentPadding),
+                                  child: child,
+                                ),
+                              ),
+                            ),
+                        ],
                       ],
                     ),
                   ),
@@ -881,7 +1039,78 @@ class ApronDrawer {
   }
 }
 
+class _ApronDrawerHeader extends StatelessWidget {
+  const _ApronDrawerHeader({
+    required this.title,
+    required this.leadingButtonText,
+    required this.onLeadingPressed,
+    required this.trailingButtonText,
+    required this.onTrailingPressed,
+    required this.isVertical,
+    required this.placement,
+  });
+
+  final String? title;
+  final String? leadingButtonText;
+  final ApronDrawerAction? onLeadingPressed;
+  final String? trailingButtonText;
+  final ApronDrawerAction? onTrailingPressed;
+  final bool isVertical;
+  final ApronDrawerPlacement placement;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          12,
+          placement == ApronDrawerPlacement.bottom ? 12 : 8,
+          12,
+          8,
+        ),
+        child: Row(
+          children: [
+            if (isVertical && leadingButtonText != null)
+              ApronButton(
+                size: ApronButtonSize.sm,
+                variant: ApronButtonVariant.standard,
+                onPressed: onLeadingPressed == null
+                    ? null
+                    : () => onLeadingPressed!(context),
+                child: Text(leadingButtonText!),
+              )
+            else if (isVertical && title != null)
+              const SizedBox(width: 64),
+            Expanded(
+              child: Text(
+                title ?? '',
+                textAlign: isVertical ? TextAlign.center : TextAlign.left,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: ApronDesignTheme.of(context).text,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            if (isVertical && trailingButtonText != null)
+              ApronButton(
+                size: ApronButtonSize.sm,
+                onPressed: onTrailingPressed == null
+                    ? null
+                    : () => onTrailingPressed!(context),
+                child: Text(trailingButtonText!),
+              )
+            else if (isVertical && title != null)
+              const SizedBox(width: 64),
+          ],
+        ),
+      );
+}
+
 enum ApronActionSheetItemType { menu, link }
+
+/// Surface style used by [ApronActionSheet.show].
+enum ApronActionSheetTheme { drawer, card }
 
 @immutable
 class ApronActionSheetItem {
@@ -909,65 +1138,143 @@ class ApronActionSheet {
     required List<ApronActionSheetItem> items,
     String cancelText = '取消',
     VoidCallback? onCancel,
+    ApronActionSheetTheme theme = ApronActionSheetTheme.drawer,
   }) {
-    final theme = ApronDesignTheme.of(context);
+    final designTheme = ApronDesignTheme.of(context);
+    final drawerStyle = Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var index = 0; index < items.length; index++) ...[
+            _ApronActionSheetRow(
+              item: items[index],
+              onTap: () {
+                Navigator.of(context).pop<T>();
+                items[index].onPressed?.call();
+              },
+            ),
+            if (index < items.length - 1)
+              Divider(height: 1, thickness: 1, color: designTheme.border),
+          ],
+          const SizedBox(height: 10),
+          _ApronActionSheetRow(
+            item: ApronActionSheetItem(title: cancelText),
+            onTap: () {
+              Navigator.of(context).pop<T>();
+              onCancel?.call();
+            },
+          ),
+        ],
+      ),
+    );
+    final cardStyle = Padding(
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DecoratedBox(
+                key: const ValueKey('apron_action_sheet_card_group'),
+                decoration: BoxDecoration(
+                  color: designTheme.backgroundElevated,
+                  border: Border.all(color: designTheme.border),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var index = 0; index < items.length; index++) ...[
+                        _ApronActionSheetRow(
+                          item: items[index],
+                          onTap: () {
+                            Navigator.of(context).pop<T>();
+                            items[index].onPressed?.call();
+                          },
+                        ),
+                        if (index < items.length - 1)
+                          Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: designTheme.border),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              DecoratedBox(
+                key: const ValueKey('apron_action_sheet_card_cancel'),
+                decoration: BoxDecoration(
+                  color: designTheme.backgroundElevated,
+                  border: Border.all(color: designTheme.border),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: _ApronActionSheetRow(
+                    item: ApronActionSheetItem(title: cancelText),
+                    onTap: () {
+                      Navigator.of(context).pop<T>();
+                      onCancel?.call();
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (theme == ApronActionSheetTheme.card) {
+      return showGeneralDialog<T>(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel: '关闭动作面板',
+        barrierColor: Colors.black54,
+        transitionDuration: const Duration(milliseconds: 220),
+        pageBuilder: (dialogContext, animation, secondaryAnimation) =>
+            GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(dialogContext).pop<T>(),
+          child: SizedBox.expand(
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: GestureDetector(
+                    onTap: () {},
+                    child: SafeArea(
+                      top: false,
+                      child: cardStyle,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        transitionBuilder: (context, animation, secondaryAnimation, child) =>
+            SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.12),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut)),
+          child: FadeTransition(opacity: animation, child: child),
+        ),
+      );
+    }
     return ApronDrawer.show<T>(
       context: context,
       placement: ApronDrawerPlacement.bottom,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: double.infinity,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: theme.backgroundSecondary,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var index = 0; index < items.length; index++) ...[
-                      _ApronActionSheetRow(
-                        item: items[index],
-                        onTap: () {
-                          Navigator.of(context).pop<T>();
-                          items[index].onPressed?.call();
-                        },
-                      ),
-                      if (index < items.length - 1)
-                        Divider(
-                          height: 1,
-                          thickness: 1,
-                          color: theme.border,
-                        ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              width: double.infinity,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: theme.backgroundSecondary,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: _ApronActionSheetRow(
-                  item: ApronActionSheetItem(title: cancelText),
-                  onTap: () {
-                    Navigator.of(context).pop<T>();
-                    onCancel?.call();
-                  },
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      horizontalContentPadding: 0,
+      child: drawerStyle,
     );
   }
 }
@@ -987,8 +1294,8 @@ class _ApronActionSheetRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.zero,
-        highlightColor: theme.secondary.withValues(alpha: 0.12),
-        splashColor: theme.secondary.withValues(alpha: 0.16),
+        highlightColor: theme.text.withValues(alpha: 0.04),
+        splashColor: theme.text.withValues(alpha: 0.07),
         child: SizedBox(
           width: double.infinity,
           height: 54,

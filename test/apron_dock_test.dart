@@ -37,12 +37,12 @@ void main() {
     ));
     expect(tester.getCenter(find.byIcon(Icons.home)).dy, dockCenter.dy);
     expect(find.byType(BackdropFilter), findsOneWidget);
-    final searchCenter = tester.getCenter(find.byIcon(Icons.search));
     final badgeCenter = tester.getCenter(
       find.byKey(const ValueKey('apron_dock_badge_Search')),
     );
-    expect(badgeCenter.dx, greaterThan(searchCenter.dx));
-    expect(badgeCenter.dy, lessThan(searchCenter.dy));
+    final searchIcon = tester.getRect(find.byIcon(Icons.search));
+    expect(badgeCenter.dx, greaterThan(searchIcon.right));
+    expect(badgeCenter.dy, lessThan(searchIcon.top));
     final pill = tester.widget<DecoratedBox>(
       find.byKey(const ValueKey('apron_dock_active_capsule')),
     );

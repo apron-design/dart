@@ -46,6 +46,26 @@ void main() {
     expect(selected, DateTime(2026, 6, 16));
   });
 
+  testWidgets('dark calendar selected date uses a white fill', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(extensions: const [ApronDesignTheme.dark]),
+      home: Scaffold(
+        body: ApronCalendar(
+          month: month,
+          selectionMode: ApronCalendarSelectionMode.single,
+          value: DateTime(2026, 6, 16),
+          onChanged: (_) {},
+        ),
+      ),
+    ));
+
+    final day = find.byKey(const ValueKey('calendar-day-2026-06-16'));
+    final dayContainer = tester.widget<Container>(
+      find.descendant(of: day, matching: find.byType(Container)).last,
+    );
+    expect((dayContainer.decoration! as BoxDecoration).color, Colors.white);
+  });
+
   testWidgets('range mode reports both endpoints and disallows blocked dates',
       (tester) async {
     ApronCalendarValue? selected;

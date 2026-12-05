@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart' as audio;
 import 'package:video_player/video_player.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../theme/apron_design_theme.dart';
 
@@ -63,9 +64,12 @@ class _ApronVideoState extends State<ApronVideo> {
   bool _loading = true;
   bool _showPoster = true;
   bool _captionsEnabled = true;
+  bool _controlsVisible = true;
+  bool _wasPlaying = false;
   bool _muted = false;
   double _speed = 1;
   Object? _error;
+  Timer? _controlsTimer;
 
   ApronVideoSource get _current => _items[_index];
 
@@ -137,7 +141,45 @@ class _ApronVideoState extends State<ApronVideo> {
       _select((_index + 1) % _items.length, play: true);
       return;
     }
+    _syncPlaybackState(controller.value.isPlaying);
     setState(() {});
+  }
+
+  void _syncPlaybackState(bool playing) {
+    if (_wasPlaying == playing) return;
+    _wasPlaying = playing;
+    if (playing) {
+      unawaited(WakelockPlus.enable());
+      _scheduleControlHide();
+    } else {
+      unawaited(WakelockPlus.disable());
+      _controlsTimer?.cancel();
+      if (!_controlsVisible && mounted) {
+        setState(() => _controlsVisible = true);
+      }
+    }
+  }
+
+  void _scheduleControlHide() {
+    _controlsTimer?.cancel();
+    if (!_wasPlaying) return;
+    _controlsTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted && _controller?.value.isPlaying == true) {
+        setState(() => _controlsVisible = false);
+      }
+    });
+  }
+
+  void _onVideoSurfaceTap() {
+    if (!_controlsVisible) {
+      setState(() => _controlsVisible = true);
+      _scheduleControlHide();
+    } else if (_controller?.value.isPlaying == true) {
+      setState(() => _controlsVisible = false);
+      _controlsTimer?.cancel();
+    } else {
+      _togglePlay();
+    }
   }
 
   Future<void> _select(int index, {bool play = false}) async {
@@ -159,6 +201,8 @@ class _ApronVideoState extends State<ApronVideo> {
 
   @override
   void dispose() {
+    _controlsTimer?.cancel();
+    if (_wasPlaying) unawaited(WakelockPlus.disable());
     _controller?.removeListener(_onVideoChanged);
     _controller?.dispose();
     super.dispose();
@@ -204,26 +248,28 @@ class _ApronVideoState extends State<ApronVideo> {
                   if (!_loading && _error == null)
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTap: _togglePlay,
-                      child: Center(
-                        child: AnimatedOpacity(
-                          opacity: controller?.value.isPlaying == true ? 0 : 1,
-                          duration: const Duration(milliseconds: 180),
-                          child: _RoundMediaButton(
-                            icon: Icons.play_arrow_rounded,
-                            size: 58,
-                            onPressed: _togglePlay,
-                          ),
-                        ),
+                      onTap: _onVideoSurfaceTap,
+                    ),
+                  if (!_loading &&
+                      _error == null &&
+                      controller?.value.isPlaying != true &&
+                      _controlsVisible)
+                    Center(
+                      child: _RoundMediaButton(
+                        icon: Icons.play_arrow_rounded,
+                        size: 58,
+                        onPressed: _togglePlay,
                       ),
                     ),
                   if (_captionsEnabled &&
                       controller != null &&
                       controller.value.caption.text.isNotEmpty)
-                    Positioned(
+                    AnimatedPositioned(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOut,
                       left: 20,
                       right: 20,
-                      bottom: 58,
+                      bottom: _controlsVisible ? 58 : 12,
                       child: Center(
                         child: DecoratedBox(
                           decoration: BoxDecoration(
@@ -249,7 +295,17 @@ class _ApronVideoState extends State<ApronVideo> {
                       left: 0,
                       right: 0,
                       bottom: 0,
-                      child: _videoControls(theme, accent),
+                      child: Listener(
+                        onPointerDown: (_) => _scheduleControlHide(),
+                        child: AnimatedOpacity(
+                          opacity: _controlsVisible ? 1 : 0,
+                          duration: const Duration(milliseconds: 180),
+                          child: IgnorePointer(
+                            ignoring: !_controlsVisible,
+                            child: _videoControls(theme, accent),
+                          ),
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -285,26 +341,31 @@ class _ApronVideoState extends State<ApronVideo> {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 18, 8, 6),
+        padding: const EdgeInsets.fromLTRB(0, 18, 0, 6),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                trackHeight: 3,
-                activeTrackColor: accent,
-                inactiveTrackColor: Colors.white38,
-                thumbColor: accent,
-                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-                overlayShape: SliderComponentShape.noOverlay,
-              ),
-              child: Slider(
-                value: position.inMilliseconds.toDouble(),
-                max: duration.inMilliseconds
-                    .clamp(1, double.maxFinite)
-                    .toDouble(),
-                onChanged: (value) =>
-                    controller.seekTo(Duration(milliseconds: value.round())),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 9),
+              child: SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 3,
+                  activeTrackColor: accent,
+                  inactiveTrackColor: Colors.white38,
+                  thumbColor: accent,
+                  thumbShape:
+                      const RoundSliderThumbShape(enabledThumbRadius: 6),
+                  overlayShape: SliderComponentShape.noOverlay,
+                ),
+                child: Slider(
+                  key: const ValueKey('apron_video_progress_slider'),
+                  value: position.inMilliseconds.toDouble(),
+                  max: duration.inMilliseconds
+                      .clamp(1, double.maxFinite)
+                      .toDouble(),
+                  onChanged: (value) =>
+                      controller.seekTo(Duration(milliseconds: value.round())),
+                ),
               ),
             ),
             Row(
@@ -585,44 +646,57 @@ class _ApronAudioState extends State<ApronAudio> {
         ),
       ),
     );
-    final controls = Row(
-      children: [
-        Flexible(
-          child: Text(
-            '${_time(_position)} / ${_time(_duration)}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: timeStyle.copyWith(fontSize: 10),
+    final controls = SizedBox(
+      height: 40,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              _time(_position),
+              maxLines: 1,
+              style: timeStyle.copyWith(fontSize: 10),
+            ),
           ),
-        ),
-        const Spacer(),
-        if (_items.length > 1)
-          _MediaIconButton(
-            icon: Icons.skip_previous_rounded,
-            tooltip: '上一首',
-            onPressed:
-                _index > 0 ? () => _select(_index - 1, play: true) : null,
+          Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_items.length > 1)
+                  _MediaIconButton(
+                    icon: Icons.skip_previous_rounded,
+                    tooltip: '上一首',
+                    onPressed: _index > 0
+                        ? () => _select(_index - 1, play: true)
+                        : null,
+                  ),
+                playButton,
+                if (_items.length > 1)
+                  _MediaIconButton(
+                    icon: Icons.skip_next_rounded,
+                    tooltip: '下一首',
+                    onPressed: _index < _items.length - 1
+                        ? () => _select(_index + 1, play: true)
+                        : null,
+                  ),
+              ],
+            ),
           ),
-        playButton,
-        if (_items.length > 1)
-          _MediaIconButton(
-            icon: Icons.skip_next_rounded,
-            tooltip: '下一首',
-            onPressed: _index < _items.length - 1
-                ? () => _select(_index + 1, play: true)
-                : null,
+          Align(
+            alignment: Alignment.centerRight,
+            child: _MediaIconButton(
+              icon: _muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+              tooltip: _muted ? '取消静音' : '静音',
+              onPressed: () {
+                _muted = !_muted;
+                _player.setVolume(_muted ? 0 : 1);
+                setState(() {});
+              },
+            ),
           ),
-        const Spacer(),
-        _MediaIconButton(
-          icon: _muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-          tooltip: _muted ? '取消静音' : '静音',
-          onPressed: () {
-            _muted = !_muted;
-            _player.setVolume(_muted ? 0 : 1);
-            setState(() {});
-          },
-        ),
-      ],
+        ],
+      ),
     );
     final playerSurface = ClipRRect(
       borderRadius: BorderRadius.circular(8),
@@ -726,17 +800,23 @@ class _ApronAudioState extends State<ApronAudio> {
                                   enabledThumbRadius: 0),
                               overlayShape: SliderComponentShape.noOverlay,
                             ),
-                            child: Slider(
-                              value: _position.inMilliseconds
-                                  .clamp(0, _duration.inMilliseconds)
-                                  .toDouble(),
-                              max: _duration.inMilliseconds
-                                  .clamp(1, 1 << 53)
-                                  .toDouble(),
-                              onChanged: _error == null
-                                  ? (value) => _player.seek(
-                                      Duration(milliseconds: value.round()))
-                                  : null,
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 10),
+                              child: Slider(
+                                key: const ValueKey(
+                                    'apron_audio_progress_slider'),
+                                value: _position.inMilliseconds
+                                    .clamp(0, _duration.inMilliseconds)
+                                    .toDouble(),
+                                max: _duration.inMilliseconds
+                                    .clamp(1, 1 << 53)
+                                    .toDouble(),
+                                onChanged: _error == null
+                                    ? (value) => _player.seek(
+                                        Duration(milliseconds: value.round()))
+                                    : null,
+                              ),
                             ),
                           ),
                         ),

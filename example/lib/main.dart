@@ -12,11 +12,9 @@ void _noopSwitch(bool value) {}
 void _noopPressed() {}
 
 class _ComponentEntry {
-  const _ComponentEntry(this.title, this.icon, {this.ready = false});
+  const _ComponentEntry(this.title);
 
   final String title;
-  final IconData icon;
-  final bool ready;
 }
 
 class _ComponentGroup {
@@ -102,14 +100,57 @@ const _componentDescriptions = <String, String>{
   'Alert': '在页面内展示需要关注的提示信息，可用于说明、成功、警告或错误反馈。',
   'ActionSheet': '从底部展开操作面板，集中呈现菜单项和链接，并将取消操作单独分隔在底部。',
   'Drawer': '从屏幕边缘展开的侧边面板，适合承载辅助导航、筛选或临时设置。',
-  'Popconfirm': '在执行删除等关键操作前进行轻量确认，降低误操作风险。',
   'PullDownRefresh': '通过下拉手势重新加载当前列表或页面内容，适合移动端刷新场景。',
   'Spin': '在异步任务处理中提供加载反馈，也可包裹内容区域表示局部加载。',
   'Skeleton': '在内容尚未加载完成时展示占位轮廓，减少布局跳动并提示加载进度。',
   'Steps': '分阶段呈现流程进度，帮助用户了解当前步骤及后续任务。',
   'Dock': '常驻页面底部的液态玻璃导航栏，适合承载应用中最重要的一级目的地。支持图标、文字、徽标和禁用状态。',
+  'Popconfirm': '在执行删除等关键操作前进行轻量确认，降低误操作风险。',
   'Video': '用于播放视频内容，提供基础播放控制和媒体展示。',
   'Audio': '用于播放音频内容，并提供标题和基础播放控制。',
+};
+
+const _componentMenuDescriptions = <String, String>{
+  'Button': '触发操作或提交任务，支持多种样式与状态。',
+  'Link': '用于页面跳转或轻量操作。',
+  'Divider': '分隔内容，建立清晰的视觉层次。',
+  'Grid': '使用六栅格组合灵活布局。',
+  'Space': '统一控制元素间距与排列方式。',
+  'Avatar': '展示文字、图标、图片头像及头像组。',
+  'Badge': '显示数量、状态或简短提示。',
+  'Card': '收纳相关信息、内容与操作。',
+  'Collapse': '展开或收起内容，支持手风琴模式。',
+  'Empty': '展示暂无数据或无结果状态。',
+  'Image': '处理图片加载、填充与预览。',
+  'Tabs': '切换相关视图，支持横向滚动。',
+  'Tag': '分类、筛选或标记内容。',
+  'Timeline': '按顺序展示事件与进度。',
+  'Barcode': '展示常见一维条码格式。',
+  '2D Barcode': '生成并展示二维码内容。',
+  'Form': '组织输入项并收集表单数据。',
+  'Cascader': '逐级选择具有层级关系的数据。',
+  'Checkbox': '用于多项选择或独立确认。',
+  'Calendar': '浏览月份并选择日期。',
+  'DatePicker': '选择日期或日期区间。',
+  'Input': '收集单行文本，支持常用输入状态。',
+  'Input OTP': '输入并校验一次性验证码。',
+  'Radio': '从互斥选项中选择一项。',
+  'Rate': '通过星级表达评分或满意度。',
+  'Select': '从预设选项中选择内容。',
+  'Switch': '切换即时生效的设置状态。',
+  'Textarea': '收集较长文本或备注信息。',
+  'ActionSheet': '从底部展开操作菜单。',
+  'Alert': '在页面内展示重要提示。',
+  'Drawer': '从屏幕边缘展开临时面板。',
+  'Popconfirm': '在关键操作前进行确认。',
+  'PullDownRefresh': '通过下拉手势刷新内容。',
+  'Spin': '为异步任务或局部内容提供加载反馈。',
+  'Skeleton': '内容加载前展示占位轮廓。',
+  'Cell': '以列表行展示说明、设置和入口。',
+  'Steps': '展示流程阶段与当前进度。',
+  'Dock': '常驻底部的导航栏。',
+  'Video': '播放视频并提供基础控制。',
+  'Audio': '播放音频并提供基础控制。',
 };
 
 String _componentDisplayTitle(String englishName) {
@@ -119,61 +160,60 @@ String _componentDisplayTitle(String englishName) {
 
 const _componentGroups = [
   _ComponentGroup('通用', [
-    _ComponentEntry('Button', Icons.smart_button_outlined, ready: true),
-    _ComponentEntry('Link', Icons.link, ready: true),
+    _ComponentEntry('Button'),
+    _ComponentEntry('Link'),
   ]),
   _ComponentGroup('布局', [
-    _ComponentEntry('Divider', Icons.horizontal_rule, ready: true),
-    _ComponentEntry('Grid', Icons.grid_on_outlined, ready: true),
-    _ComponentEntry('Space', Icons.space_bar, ready: true),
+    _ComponentEntry('Divider'),
+    _ComponentEntry('Grid'),
+    _ComponentEntry('Space'),
   ]),
   _ComponentGroup('数据展示', [
-    _ComponentEntry('Avatar', Icons.account_circle_outlined, ready: true),
-    _ComponentEntry('Badge', Icons.notifications_none, ready: true),
-    _ComponentEntry('Card', Icons.credit_card, ready: true),
-    _ComponentEntry('Collapse', Icons.expand_more, ready: true),
-    _ComponentEntry('Empty', Icons.inbox_outlined, ready: true),
-    _ComponentEntry('Image', Icons.image_outlined, ready: true),
-    _ComponentEntry('Tabs', Icons.tab, ready: true),
-    _ComponentEntry('Tag', Icons.sell_outlined, ready: true),
-    _ComponentEntry('Timeline', Icons.timeline, ready: true),
+    _ComponentEntry('Avatar'),
+    _ComponentEntry('Badge'),
+    _ComponentEntry('Card'),
+    _ComponentEntry('Collapse'),
+    _ComponentEntry('Empty'),
+    _ComponentEntry('Image'),
+    _ComponentEntry('Tabs'),
+    _ComponentEntry('Tag'),
+    _ComponentEntry('Timeline'),
   ]),
   _ComponentGroup('机器码', [
-    _ComponentEntry('Barcode', Icons.view_week_outlined, ready: true),
-    _ComponentEntry('2D Barcode', Icons.qr_code_2, ready: true),
+    _ComponentEntry('Barcode'),
+    _ComponentEntry('2D Barcode'),
   ]),
   _ComponentGroup('表单', [
-    _ComponentEntry('Form', Icons.assignment_outlined, ready: true),
-    _ComponentEntry('Cascader', Icons.account_tree_outlined, ready: true),
-    _ComponentEntry('Checkbox', Icons.check_box_outlined, ready: true),
-    _ComponentEntry('Calendar', Icons.calendar_month_outlined, ready: true),
-    _ComponentEntry('DatePicker', Icons.event_outlined, ready: true),
-    _ComponentEntry('Input', Icons.edit_outlined, ready: true),
-    _ComponentEntry('Input OTP', Icons.password, ready: true),
-    _ComponentEntry('Radio', Icons.radio_button_checked, ready: true),
-    _ComponentEntry('Rate', Icons.star_border, ready: true),
-    _ComponentEntry('Select', Icons.arrow_drop_down_circle_outlined,
-        ready: true),
-    _ComponentEntry('Switch', Icons.toggle_on_outlined, ready: true),
-    _ComponentEntry('Textarea', Icons.notes, ready: true),
+    _ComponentEntry('Form'),
+    _ComponentEntry('Cascader'),
+    _ComponentEntry('Checkbox'),
+    _ComponentEntry('Calendar'),
+    _ComponentEntry('DatePicker'),
+    _ComponentEntry('Input'),
+    _ComponentEntry('Input OTP'),
+    _ComponentEntry('Radio'),
+    _ComponentEntry('Rate'),
+    _ComponentEntry('Select'),
+    _ComponentEntry('Switch'),
+    _ComponentEntry('Textarea'),
   ]),
   _ComponentGroup('反馈', [
-    _ComponentEntry('ActionSheet', Icons.list_alt_outlined, ready: true),
-    _ComponentEntry('Alert', Icons.warning_amber_outlined, ready: true),
-    _ComponentEntry('Drawer', Icons.menu_open, ready: true),
-    _ComponentEntry('Popconfirm', Icons.help_outline, ready: true),
-    _ComponentEntry('PullDownRefresh', Icons.refresh, ready: true),
-    _ComponentEntry('Spin', Icons.refresh, ready: true),
-    _ComponentEntry('Skeleton', Icons.view_agenda_outlined, ready: true),
+    _ComponentEntry('ActionSheet'),
+    _ComponentEntry('Alert'),
+    _ComponentEntry('Drawer'),
+    _ComponentEntry('Popconfirm'),
+    _ComponentEntry('PullDownRefresh'),
+    _ComponentEntry('Spin'),
+    _ComponentEntry('Skeleton'),
   ]),
   _ComponentGroup('导航', [
-    _ComponentEntry('Cell', Icons.view_list_outlined, ready: true),
-    _ComponentEntry('Steps', Icons.linear_scale, ready: true),
-    _ComponentEntry('Dock', Icons.dock_outlined, ready: true),
+    _ComponentEntry('Cell'),
+    _ComponentEntry('Steps'),
+    _ComponentEntry('Dock'),
   ]),
   _ComponentGroup('媒体', [
-    _ComponentEntry('Video', Icons.play_circle_outline, ready: true),
-    _ComponentEntry('Audio', Icons.audiotrack, ready: true),
+    _ComponentEntry('Video'),
+    _ComponentEntry('Audio'),
   ]),
 ];
 
@@ -189,6 +229,7 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
   ThemeMode _themeMode = ThemeMode.system;
   bool _showStartup = true;
   String _selectedComponent = '欢迎';
+  final ScrollController _componentMenuController = ScrollController();
   bool _loading = false;
   int _refreshRevision = 0;
   String? _actionSheetResult;
@@ -200,6 +241,8 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
   int _capsuleTabIndex = 0;
   int _orderTabIndex = 0;
   bool _checked = true;
+  bool _checkboxIndeterminate = true;
+  bool _checkboxPartialValue = false;
   final Set<String> _checkboxPreferences = {'产品更新'};
   bool _rememberLogin = true;
   bool _switchValue = true;
@@ -210,6 +253,7 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
   ApronCalendarValue? _pickedDate;
   ApronCalendarValue _pickedDateRange;
   String? _selectedOption;
+  String? _selectedPlan;
   bool _primaryClosableTagVisible = true;
   bool _defaultClosableTagVisible = true;
   int _currentStep = 2;
@@ -242,6 +286,7 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
     _loginPasswordController.dispose();
     _cellFormEmailController.dispose();
     _cellFormPasswordController.dispose();
+    _componentMenuController.dispose();
     super.dispose();
   }
 
@@ -315,6 +360,7 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
         placement: ApronDrawerPlacement.left,
         title: '组件目录',
         width: 300,
+        horizontalContentPadding: 0,
         keepScrollPlace: true,
         child: Builder(
           builder: (drawerContext) => KeyedSubtree(
@@ -325,42 +371,40 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
       );
 
   Widget _buildComponentMenu(BuildContext drawerContext) => ListView(
+        controller: _componentMenuController,
         padding: const EdgeInsets.only(bottom: 20),
         children: [
-          ListTile(
-            key: const ValueKey('welcome_menu_item'),
-            dense: true,
-            leading: const SizedBox(
-                width: 24, child: Icon(Icons.home_outlined, size: 19)),
-            title: const Text('欢迎'),
+          _buildComponentMenuItem(
+            title: '欢迎',
+            description: '返回 Apron Design 主页',
             selected: _selectedComponent == '欢迎',
             onTap: () {
               Navigator.of(drawerContext).pop();
               setState(() => _selectedComponent = '欢迎');
             },
           ),
-          for (final group in _componentGroups) ...[
-            if (group.title.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-                child: Text(group.title,
-                    style: TextStyle(
-                        color: ApronDesignTheme.of(context).textSecondary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600)),
-              ),
-            for (final entry in group.items)
-              ListTile(
-                dense: true,
-                leading: SizedBox(width: 24, child: Icon(entry.icon, size: 19)),
-                title: Text(entry.title),
-                trailing: entry.ready
-                    ? null
-                    : Text('即将推出',
-                        style: TextStyle(
-                            fontSize: 10,
-                            color: ApronDesignTheme.of(context).textDisabled)),
+          for (var groupIndex = 0;
+              groupIndex < _componentGroups.length;
+              groupIndex++) ...[
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: ApronDesignTheme.of(context).border,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 16, 12, 4),
+              child: Text(_componentGroups[groupIndex].title,
+                  style: TextStyle(
+                      color: ApronDesignTheme.of(context).textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600)),
+            ),
+            for (final entry in _componentGroups[groupIndex].items)
+              _buildComponentMenuItem(
+                title: _componentDisplayTitle(entry.title),
+                description: _componentMenuDescriptions[entry.title] ?? '',
                 selected: _selectedComponent == entry.title,
+                showArrow: true,
                 onTap: () {
                   setState(() => _selectedComponent = entry.title);
                   if (entry.title == '2D Barcode') {
@@ -375,9 +419,102 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
         ],
       );
 
+  Widget _buildComponentMenuItem({
+    required String title,
+    required String description,
+    required bool selected,
+    required VoidCallback onTap,
+    bool showArrow = false,
+  }) {
+    final theme = ApronDesignTheme.of(context);
+    final color = selected ? ApronColors.secondary500 : theme.text;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 60),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 14,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                  if (description.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: selected
+                            ? ApronColors.secondary500
+                            : theme.textSecondary,
+                        fontSize: 11,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (showArrow)
+              Icon(
+                Icons.chevron_right,
+                size: 22,
+                color:
+                    selected ? ApronColors.secondary500 : theme.textSecondary,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _showDrawerExample(
       BuildContext routeContext, ApronDrawerPlacement placement, String title,
-      {bool barrierDismissible = true, bool keepScrollPlace = false}) {
+      {bool barrierDismissible = true,
+      bool keepScrollPlace = false,
+      double? panelHeight = 420}) {
+    final isVertical = placement == ApronDrawerPlacement.top ||
+        placement == ApronDrawerPlacement.bottom;
+    final content = panelHeight == null && isVertical
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('$title：内容撑开面板，不传 height。'),
+              const SizedBox(height: 12),
+              const Text('适合内容较少、希望面板贴合实际内容高度的场景。'),
+              const SizedBox(height: 12),
+              const Text('点击遮罩或按返回键即可关闭。'),
+            ],
+          )
+        : ListView(
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            children: [
+              Text('$title：从${switch (placement) {
+                ApronDrawerPlacement.left => '左侧',
+                ApronDrawerPlacement.right => '右侧',
+                ApronDrawerPlacement.top => '上方',
+                ApronDrawerPlacement.bottom => '下方',
+              }}展开。'),
+              const SizedBox(height: 12),
+              Text(barrierDismissible
+                  ? '点击遮罩或按返回键即可关闭。'
+                  : '遮罩点击不会关闭，请使用返回键或标题按钮关闭。'),
+              const SizedBox(height: 600),
+              const Text('可滚动内容示例。'),
+            ],
+          );
     return ApronDrawer.show<void>(
       context: routeContext,
       placement: placement,
@@ -394,26 +531,8 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
       onTrailingPressed: (context) => Navigator.of(context).pop(),
       barrierDismissible: barrierDismissible,
       keepScrollPlace: keepScrollPlace,
-      height: 420,
-      child: ListView(
-        // Edge drawers already provide the same 12 px horizontal inset as
-        // the header; keep only vertical spacing here so content aligns.
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        children: [
-          Text('$title：从${switch (placement) {
-            ApronDrawerPlacement.left => '左侧',
-            ApronDrawerPlacement.right => '右侧',
-            ApronDrawerPlacement.top => '上方',
-            ApronDrawerPlacement.bottom => '下方',
-          }}展开。'),
-          const SizedBox(height: 12),
-          Text(barrierDismissible
-              ? '点击遮罩或按返回键即可关闭。'
-              : '遮罩点击不会关闭，请使用返回键或标题按钮关闭。'),
-          const SizedBox(height: 600),
-          const Text('可滚动内容示例。'),
-        ],
-      ),
+      height: panelHeight,
+      child: content,
     );
   }
 
@@ -742,37 +861,62 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
       return ListView(padding: _showcasePagePadding, children: [
         _sectionTitle(apron, '级联选择 Cascader'),
         const SizedBox(height: 8),
-        Text('点击任意触发区都可打开底部 Drawer，通过滚轮按层级选择。组件支持两级或三级数据。',
+        Text(
+            '级联选择适合有父子层级的数据。点击选择框打开底部 Drawer，先滚动选择上级，再选择对应下级；三级模式会继续显示第三列。每列只展示当前层级的候选项。',
             style: TextStyle(
                 color: apron.textSecondary, fontSize: 13, height: 1.5)),
         const SizedBox(height: 20),
         _sectionTitle(apron, '两级选择', level: 18),
+        const SizedBox(height: 6),
+        Text('示例：选择省份与城市。选项较多时可直接在对应滚轮中滑动定位。',
+            style: TextStyle(color: apron.textSecondary, fontSize: 13)),
         const SizedBox(height: 10),
         ApronCascader(
             options: const {
-              '浙江省': ['杭州市', '宁波市'],
-              '江苏省': ['南京市', '苏州市']
+              '浙江省': ['杭州市', '宁波市', '温州市', '嘉兴市', '金华市'],
+              '江苏省': ['南京市', '苏州市', '无锡市', '常州市', '扬州市'],
+              '广东省': ['广州市', '深圳市', '珠海市', '佛山市', '东莞市'],
+              '四川省': ['成都市', '绵阳市', '德阳市', '乐山市'],
+              '云南省': ['昆明市', '大理市', '丽江市', '玉溪市'],
             },
             value: _cascaderValue,
             onChanged: (value) => setState(() => _cascaderValue = value)),
+        const SizedBox(height: 8),
+        Text(
+            '当前选择：${_cascaderValue.isEmpty ? '尚未选择' : _cascaderValue.join(' / ')}',
+            style: TextStyle(color: apron.textSecondary, fontSize: 12)),
         const SizedBox(height: 24),
         _sectionTitle(apron, '三级选择', level: 18),
+        const SizedBox(height: 6),
+        Text('示例：选择省份、城市和区县；切换上一级后，下一级候选会随之更新。',
+            style: TextStyle(color: apron.textSecondary, fontSize: 13)),
         const SizedBox(height: 10),
         ApronCascader(
           options: const {},
           threeLevelOptions: const {
             '浙江省': {
-              '杭州市': ['西湖区', '拱墅区'],
-              '宁波市': ['海曙区', '鄞州区'],
+              '杭州市': ['西湖区', '拱墅区', '滨江区', '余杭区'],
+              '宁波市': ['海曙区', '鄞州区', '江北区', '北仑区'],
+              '温州市': ['鹿城区', '瓯海区', '龙湾区'],
             },
             '江苏省': {
-              '南京市': ['鼓楼区', '玄武区'],
-              '苏州市': ['姑苏区', '吴中区'],
+              '南京市': ['鼓楼区', '玄武区', '建邺区', '秦淮区'],
+              '苏州市': ['姑苏区', '吴中区', '相城区', '虎丘区'],
+              '无锡市': ['梁溪区', '滨湖区', '锡山区'],
+            },
+            '广东省': {
+              '广州市': ['天河区', '越秀区', '海珠区', '番禺区'],
+              '深圳市': ['南山区', '福田区', '罗湖区', '宝安区'],
+              '珠海市': ['香洲区', '斗门区', '金湾区'],
             },
           },
           value: _cascaderThreeValue,
           onChanged: (value) => setState(() => _cascaderThreeValue = value),
         ),
+        const SizedBox(height: 8),
+        Text(
+            '当前选择：${_cascaderThreeValue.isEmpty ? '尚未选择' : _cascaderThreeValue.join(' / ')}',
+            style: TextStyle(color: apron.textSecondary, fontSize: 12)),
       ]);
     }
     if (_selectedComponent == 'Form') {
@@ -809,7 +953,6 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
                   hintText: 'name@example.com',
                   errorText: _loginEmailError,
                   keyboardType: TextInputType.emailAddress,
-                  prefix: const Icon(Icons.mail_outline),
                   onChanged: (_) {
                     if (_loginEmailError != null) {
                       setState(() => _loginEmailError = null);
@@ -824,7 +967,6 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
                   hintText: '至少输入 6 位密码',
                   errorText: _loginPasswordError,
                   obscureText: true,
-                  prefix: const Icon(Icons.lock_outline),
                   onChanged: (_) {
                     if (_loginPasswordError != null) {
                       setState(() => _loginPasswordError = null);
@@ -861,17 +1003,13 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
             style: TextStyle(color: apron.textSecondary, fontSize: 13)),
         const SizedBox(height: 12),
         const ApronInput(
-            label: '浮动标签',
-            floatingLabel: true,
-            hintText: '点击后标签浮动到输入框边框上',
-            prefix: Icon(Icons.badge_outlined)),
+            label: '浮动标签', floatingLabel: true, hintText: '点击后标签浮动到输入框边框上'),
         const SizedBox(height: 16),
         ApronInput(
             label: '邮箱地址',
             required: true,
             hintText: '请输入邮箱',
-            errorText: '邮箱格式不正确，请检查后重试',
-            prefix: const Icon(Icons.alternate_email)),
+            errorText: '邮箱格式不正确，请检查后重试'),
         const SizedBox(height: 16),
         const ApronInput(
             label: '账户名称',
@@ -1009,18 +1147,23 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
         ),
       ]);
     }
-    final selected = _componentGroups
-        .expand((group) => group.items)
-        .firstWhere((entry) => entry.title == _selectedComponent);
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(selected.icon, size: 44, color: apron.textSecondary),
-          const SizedBox(height: 12),
           Text(
             '${_componentDisplayTitle(_selectedComponent)} 正在开发中',
-            style: TextStyle(color: apron.textSecondary, fontSize: 15),
+            style: TextStyle(
+              color: apron.text,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _componentDescriptions[_selectedComponent] ?? '',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: apron.textSecondary, fontSize: 13),
           ),
         ],
       ),
@@ -2342,7 +2485,6 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
                     hintText: 'name@example.com',
                     keyboardType: TextInputType.emailAddress,
                     errorText: _loginEmailError,
-                    prefix: const Icon(Icons.mail_outline),
                     onChanged: (_) {
                       if (_loginEmailError != null) {
                         setState(() => _loginEmailError = null);
@@ -2358,7 +2500,6 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
                     hintText: '至少输入 6 位密码',
                     obscureText: true,
                     errorText: _loginPasswordError,
-                    prefix: const Icon(Icons.lock_outline),
                     onChanged: (_) {
                       if (_loginPasswordError != null) {
                         setState(() => _loginPasswordError = null);
@@ -2451,17 +2592,53 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
           ApronCheckbox(
               value: true, onChanged: (_) {}, label: const Text('已选中状态')),
           const SizedBox(height: 8),
-          const ApronCheckbox(
-              value: false,
-              indeterminate: true,
-              onChanged: null,
-              label: Text('半选状态')),
           const SizedBox(height: 8),
           const ApronCheckbox(
               value: false, onChanged: null, label: Text('禁用状态')),
           const SizedBox(height: 8),
           const ApronCheckbox(
               value: true, onChanged: null, label: Text('选中且禁用状态')),
+          const SizedBox(height: 20),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: apron.backgroundElevated,
+              border: Border.all(color: apron.border),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('半选状态',
+                    style: TextStyle(
+                        color: apron.text,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600)),
+                const SizedBox(height: 12),
+                ApronCheckbox(
+                  value: _checkboxPartialValue,
+                  indeterminate: _checkboxIndeterminate,
+                  onChanged: (value) => setState(() {
+                    _checkboxPartialValue = value;
+                    _checkboxIndeterminate = false;
+                  }),
+                  label: Text(
+                    _checkboxIndeterminate
+                        ? '已选择部分项目'
+                        : _checkboxPartialValue
+                            ? '已选择全部项目'
+                            : '未选择项目',
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text('半选状态用于树形数据或批量操作，点击后会进入完整选中状态。',
+                    style: TextStyle(
+                        color: apron.textSecondary, fontSize: 13, height: 1.5)),
+              ],
+            ),
+          ),
           const SizedBox(height: 20),
           _sectionTitle(apron, '偏好设置', level: 18),
           const SizedBox(height: 8),
@@ -2779,10 +2956,16 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
         return ListView(padding: _showcasePagePadding, children: [
           _sectionTitle(apron, '选择器 Select'),
           const SizedBox(height: 8),
-          Text('点击选择框或其他自定义触发点可打开底部 Drawer，使用滚轮选择一项并按“确定”提交。',
+          Text(
+              'Select 将较长选项列表收纳在滚轮 Drawer 中，支持单项选择。滚动到目标选项后，当前项会保持高亮；点击“确定”才会将选择提交给页面。',
               style: TextStyle(
                   color: apron.textSecondary, fontSize: 13, height: 1.5)),
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
+          _sectionTitle(apron, '城市选择', level: 18),
+          const SizedBox(height: 6),
+          Text('选项较多时可在滚轮中连续浏览，适合城市、地区等单列数据。',
+              style: TextStyle(color: apron.textSecondary, fontSize: 13)),
+          const SizedBox(height: 10),
           ApronSelect<String>(
               value: _selectedOption,
               hint: '请选择城市',
@@ -2791,7 +2974,55 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
                 DropdownMenuItem(value: 'beijing', child: Text('北京')),
                 DropdownMenuItem(value: 'shanghai', child: Text('上海')),
                 DropdownMenuItem(value: 'shenzhen', child: Text('深圳')),
+                DropdownMenuItem(value: 'hangzhou', child: Text('杭州')),
+                DropdownMenuItem(value: 'nanjing', child: Text('南京')),
+                DropdownMenuItem(value: 'chengdu', child: Text('成都')),
+                DropdownMenuItem(value: 'wuhan', child: Text('武汉')),
+                DropdownMenuItem(value: 'xian', child: Text('西安')),
+                DropdownMenuItem(value: 'qingdao', child: Text('青岛')),
+                DropdownMenuItem(value: 'xiamen', child: Text('厦门')),
               ]),
+          const SizedBox(height: 8),
+          Text('当前城市：${_selectedOption ?? '尚未选择'}',
+              style: TextStyle(color: apron.textSecondary, fontSize: 12)),
+          const SizedBox(height: 24),
+          _sectionTitle(apron, '套餐选择', level: 18),
+          const SizedBox(height: 6),
+          Text('相同的选择器也可用于套餐、配送方式等固定选项；传入 null 的 onChanged 时可作为只读展示。',
+              style: TextStyle(
+                  color: apron.textSecondary, fontSize: 13, height: 1.5)),
+          const SizedBox(height: 10),
+          ApronSelect<String>(
+            value: _selectedPlan,
+            hint: '选择服务套餐',
+            onChanged: (value) => setState(() => _selectedPlan = value),
+            items: const [
+              DropdownMenuItem(value: 'basic', child: Text('基础版 · 免费')),
+              DropdownMenuItem(value: 'plus', child: Text('进阶版 · ¥19/月')),
+              DropdownMenuItem(value: 'pro', child: Text('专业版 · ¥49/月')),
+              DropdownMenuItem(value: 'team', child: Text('团队版 · ¥99/月')),
+              DropdownMenuItem(value: 'enterprise', child: Text('企业版 · 联系我们')),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text('当前套餐：${_selectedPlan ?? '尚未选择'}',
+              style: TextStyle(color: apron.textSecondary, fontSize: 12)),
+          const SizedBox(height: 24),
+          _sectionTitle(apron, '只读选择器', level: 18),
+          const SizedBox(height: 6),
+          Text('禁用 onChanged 后不能打开面板，可用于已提交信息的回显。',
+              style: TextStyle(color: apron.textSecondary, fontSize: 13)),
+          const SizedBox(height: 10),
+          const ApronSelect<String>(
+            value: 'weekly',
+            hint: '周期',
+            onChanged: null,
+            items: [
+              DropdownMenuItem(value: 'daily', child: Text('每天')),
+              DropdownMenuItem(value: 'weekly', child: Text('每周')),
+              DropdownMenuItem(value: 'monthly', child: Text('每月')),
+            ],
+          ),
         ]);
       case 'DatePicker':
         final now = DateTime.now();
@@ -2978,7 +3209,7 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
           _sectionTitle(apron, '动作面板 ActionSheet'),
           const SizedBox(height: 8),
           Text(
-            'ActionSheet 从屏幕底部展开，不显示额外标题栏按钮。菜单项和链接项集中在同一组中，取消操作单独放在底部并留出间距；点击遮罩或选择操作都可以关闭面板。',
+            '默认使用抽屉式面板，菜单项之间以分割线区分，取消操作与菜单分开。也可以通过 theme 参数切换为卡片样式。',
             style: TextStyle(
                 color: apron.textSecondary, fontSize: 13, height: 1.5),
           ),
@@ -2993,6 +3224,7 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ApronButton(
+                  block: true,
                   onPressed: () => ApronActionSheet.show<void>(
                     context: sheetContext,
                     items: [
@@ -3033,6 +3265,37 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
                       style: TextStyle(color: apron.textSecondary)),
                 ],
               ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          _sectionTitle(apron, '卡片式菜单', level: 18),
+          const SizedBox(height: 8),
+          Text('通过 ApronActionSheetTheme.card 参数切换为圆角分组卡片样式。',
+              style: TextStyle(color: apron.textSecondary, fontSize: 13)),
+          const SizedBox(height: 12),
+          Builder(
+            builder: (sheetContext) => ApronButton(
+              variant: ApronButtonVariant.standard,
+              onPressed: () => ApronActionSheet.show<void>(
+                context: sheetContext,
+                theme: ApronActionSheetTheme.card,
+                items: [
+                  ApronActionSheetItem(
+                    title: '复制链接',
+                    icon: Icons.copy_outlined,
+                    onPressed: () =>
+                        setState(() => _actionSheetResult = '已选择：复制链接'),
+                  ),
+                  ApronActionSheetItem(
+                    title: '查看用户主页',
+                    type: ApronActionSheetItemType.link,
+                    onPressed: () =>
+                        setState(() => _actionSheetResult = '已选择：用户主页链接'),
+                  ),
+                ],
+                onCancel: () => setState(() => _actionSheetResult = '已取消操作'),
+              ),
+              child: const Text('打开卡片式菜单'),
             ),
           ),
           const SizedBox(height: 24),
@@ -3154,7 +3417,8 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
         return ListView(padding: _showcasePagePadding, children: [
           _sectionTitle(apron, '抽屉 Drawer'),
           const SizedBox(height: 8),
-          Text('支持从四个边缘展开，可配置标题、遮罩关闭行为和滚动位置保留。上方/下方抽屉还可在标题栏左右两侧放置 mini 操作按钮。',
+          Text(
+              '支持从四个边缘展开，可配置标题、遮罩关闭行为和滚动位置保留。上方/下方抽屉可以指定面板高度，也可以不指定高度，让内容决定面板尺寸；标题栏还可放置 mini 操作按钮。',
               style: TextStyle(
                   color: apron.textSecondary, fontSize: 13, height: 1.5)),
           const SizedBox(height: 20),
@@ -3179,6 +3443,54 @@ class _ApronExampleAppState extends State<ApronExampleApp> {
                             child: Text(entry.$2)),
                     ],
                   )),
+          const SizedBox(height: 24),
+          _sectionTitle(apron, '上下抽屉高度', level: 18),
+          const SizedBox(height: 8),
+          Text('尝试不同高度，观察内容区域如何随面板变化；“内容自适应”示例不传 height。',
+              style: TextStyle(
+                  color: apron.textSecondary, fontSize: 13, height: 1.5)),
+          const SizedBox(height: 12),
+          Builder(
+            builder: (exampleContext) => Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ApronButton(
+                  size: ApronButtonSize.sm,
+                  variant: ApronButtonVariant.secondary,
+                  onPressed: () => _showDrawerExample(
+                    exampleContext,
+                    ApronDrawerPlacement.bottom,
+                    '紧凑面板 · 280 px',
+                    panelHeight: 280,
+                  ),
+                  child: const Text('紧凑高度 280'),
+                ),
+                ApronButton(
+                  size: ApronButtonSize.sm,
+                  variant: ApronButtonVariant.secondary,
+                  onPressed: () => _showDrawerExample(
+                    exampleContext,
+                    ApronDrawerPlacement.bottom,
+                    '宽松面板 · 520 px',
+                    panelHeight: 520,
+                  ),
+                  child: const Text('宽松高度 520'),
+                ),
+                ApronButton(
+                  size: ApronButtonSize.sm,
+                  variant: ApronButtonVariant.secondary,
+                  onPressed: () => _showDrawerExample(
+                    exampleContext,
+                    ApronDrawerPlacement.bottom,
+                    '内容自适应',
+                    panelHeight: null,
+                  ),
+                  child: const Text('内容自适应'),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 24),
           _sectionTitle(apron, '关闭与滚动行为', level: 18),
           const SizedBox(height: 12),
@@ -3617,75 +3929,166 @@ class _WelcomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = ApronDesignTheme.of(context);
+    final iconRadius = 76 * 0.24;
+    final componentCount = _componentGroups.fold<int>(
+      0,
+      (count, group) => count + group.items.length,
+    );
+
     return SafeArea(
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 76,
-                height: 76,
-                decoration: BoxDecoration(
-                  color: theme.brightness == Brightness.dark
-                      ? Colors.white
-                      : ApronColors.primary500,
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                alignment: Alignment.center,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(22),
-                  child: SizedBox(
-                    width: 76,
-                    height: 76,
-                    child: Transform.scale(
-                      scale: 1.19,
-                      child: Image.asset(
-                        theme.brightness == Brightness.dark
-                            ? 'assets/app_icon_light.png'
-                            : 'assets/app_icon_dark.png',
-                        width: 76,
-                        height: 76,
-                        fit: BoxFit.contain,
+      child: CustomScrollView(
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 76,
+                                height: 76,
+                                decoration: BoxDecoration(
+                                  color: theme.brightness == Brightness.dark
+                                      ? Colors.white
+                                      : ApronColors.primary500,
+                                  borderRadius:
+                                      BorderRadius.circular(iconRadius),
+                                ),
+                                alignment: Alignment.center,
+                                child: ClipRRect(
+                                  borderRadius:
+                                      BorderRadius.circular(iconRadius),
+                                  child: SizedBox(
+                                    width: 76,
+                                    height: 76,
+                                    child: Transform.scale(
+                                      scale: 1.19,
+                                      child: Image.asset(
+                                        theme.brightness == Brightness.dark
+                                            ? 'assets/app_icon_light.png'
+                                            : 'assets/app_icon_dark.png',
+                                        width: 76,
+                                        height: 76,
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 20),
+                              Text(
+                                '欢迎使用\nApron Design',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: theme.text,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.4,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'For Flutter',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                    color: theme.textSecondary, fontSize: 14),
+                              ),
+                              const SizedBox(height: 20),
+                              Text(
+                                '一套面向 Flutter 的组件库，提供统一的视觉语言与交互体验，帮助你快速构建精致、易用的应用界面。',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: theme.textSecondary,
+                                  fontSize: 14,
+                                  height: 1.7,
+                                ),
+                              ),
+                              const SizedBox(height: 24),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _WelcomeStatCard(
+                                      value: '$componentCount',
+                                      label: '组件目录条目',
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  const Expanded(
+                                    child: _WelcomeStatCard(
+                                      value: '27.0.0',
+                                      label: '当前版本',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 24),
+                              ApronButton(
+                                block: true,
+                                onPressed: () => onStart(context),
+                                child: const Text('开始使用'),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                  Text(
+                    'https://apron.design',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: theme.textSecondary, fontSize: 12),
+                  ),
+                ],
               ),
-              const SizedBox(height: 24),
-              Text(
-                '欢迎使用',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    color: theme.text,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
-                    height: 1.4),
-              ),
-              Text(
-                'Apron Design',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    color: theme.text,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
-                    height: 1.4),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'For Flutter',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: theme.textSecondary, fontSize: 14),
-              ),
-              const SizedBox(height: 28),
-              ApronButton(
-                onPressed: () => onStart(context),
-                child: const Text('开始使用'),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WelcomeStatCard extends StatelessWidget {
+  const _WelcomeStatCard({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ApronDesignTheme.of(context);
+    return Container(
+      constraints: const BoxConstraints(minHeight: 66),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: theme.backgroundElevated,
+        border: Border.all(color: theme.border),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              color: theme.text,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(label,
+              style: TextStyle(color: theme.textSecondary, fontSize: 11)),
+        ],
       ),
     );
   }

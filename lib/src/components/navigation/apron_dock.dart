@@ -88,21 +88,21 @@ class _ApronDockState extends State<ApronDock> {
                 color: dark
                     ? Colors.white.withValues(alpha: 0.26)
                     : Colors.white.withValues(alpha: 0.94),
-                width: 1,
+                width: 0.8,
               ),
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: dark
                     ? [
-                        const Color(0xFF5B6575).withValues(alpha: 0.76),
-                        const Color(0xFF29313E).withValues(alpha: 0.84),
-                        const Color(0xFF171D28).withValues(alpha: 0.91),
+                        const Color(0xFF69717D).withValues(alpha: 0.58),
+                        const Color(0xFF343B46).withValues(alpha: 0.72),
+                        const Color(0xFF202630).withValues(alpha: 0.82),
                       ]
                     : [
-                        Colors.white.withValues(alpha: 0.88),
-                        const Color(0xFFF6FAFF).withValues(alpha: 0.78),
-                        const Color(0xFFE4EDFA).withValues(alpha: 0.76),
+                        Colors.white.withValues(alpha: 0.72),
+                        const Color(0xFFF8FAFC).withValues(alpha: 0.62),
+                        const Color(0xFFE9EEF5).withValues(alpha: 0.68),
                       ],
               ),
             ),
@@ -119,10 +119,10 @@ class _ApronDockState extends State<ApronDock> {
                         end: Alignment.bottomRight,
                         colors: [
                           const Color(0xFFBDEFFF)
-                              .withValues(alpha: dark ? 0.15 : 0.38),
+                              .withValues(alpha: dark ? 0.06 : 0.14),
                           Colors.transparent,
                           const Color(0xFFB7A7FF)
-                              .withValues(alpha: dark ? 0.13 : 0.25),
+                              .withValues(alpha: dark ? 0.04 : 0.08),
                         ],
                         stops: const [0, 0.50, 1],
                       ),
@@ -142,8 +142,8 @@ class _ApronDockState extends State<ApronDock> {
                         gradient: LinearGradient(
                           colors: [
                             Colors.white.withValues(alpha: 0),
-                            Colors.white.withValues(alpha: dark ? 0.82 : 1),
-                            Colors.white.withValues(alpha: 0.34),
+                            Colors.white.withValues(alpha: dark ? 0.66 : 0.86),
+                            Colors.white.withValues(alpha: 0.22),
                             Colors.white.withValues(alpha: 0),
                           ],
                         ),
@@ -347,8 +347,8 @@ class _DockItemButton extends StatelessWidget {
           _icon(icon, color),
           if (item.badge != null)
             Positioned(
-              right: -8,
-              top: 0,
+              right: -11,
+              top: -10,
               child: Container(
                 key: ValueKey('apron_dock_badge_${item.label}'),
                 constraints: const BoxConstraints(minWidth: 16),
