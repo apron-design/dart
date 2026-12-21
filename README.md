@@ -76,4 +76,4 @@ dart pub publish --dry-run
 
 ## License
 
-MIT
+MITNC
